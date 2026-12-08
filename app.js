@@ -157,6 +157,11 @@ function renderFeedTimeline(items, { showTags = true } = {}) {
             const at = it.timelineAt || it.publishedAt;
             const starred = state.stars.has(it.id);
             const tags = (it.tags || []).slice(0, 3);
+            const targetUrl = it.moduleMeta?.hiring?.applyUrl || it.links?.original || "";
+            const isExt = /^https?:\/\//i.test(targetUrl);
+            const titleLink = isExt
+              ? `<a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>`
+              : `<a href="#/item/${encodeURIComponent(it.id)}">${esc(it.title)}</a>`;
             return `
               <div class="timeline-row">
                 <div class="time-rail mono">${esc(fmtTime(at))}</div>
@@ -170,7 +175,7 @@ function renderFeedTimeline(items, { showTags = true } = {}) {
                       </button>
                     </div>
                   </header>
-                  <h3 class="card-title"><a href="#/item/${encodeURIComponent(it.id)}">${esc(it.title)}</a></h3>
+                  <h3 class="card-title">${titleLink}</h3>
                   ${it.summary ? `<p class="card-summary">${esc(it.summary)}</p>` : ""}
                   ${renderHiringStrip(it.moduleMeta?.hiring)}
                   ${showTags && (it.category || tags.length) ? `
@@ -346,7 +351,7 @@ async function renderHiringPage() {
               ${row.companyType ? `<span class="badge">${esc(row.companyType)}</span>` : ""}
               <time class="mono" style="margin-left:auto;">${esc(fmtDate(row.openedAt))}</time>
             </header>
-            <h3 class="card-title"><a href="#/item/${encodeURIComponent(row.articleId)}">${esc(row.title)}</a></h3>
+            <h3 class="card-title"><a href="${esc(row.applyUrl || row.originalUrl)}" target="_blank" rel="noopener noreferrer">${esc(row.title)}</a></h3>
             ${row.summary ? `<p class="card-summary">${esc(row.summary)}</p>` : ""}
             <div class="hiring-meta-foot">
               <span><strong>岗位：</strong>${esc((row.roleTracks || []).join(" / "))}</span>
