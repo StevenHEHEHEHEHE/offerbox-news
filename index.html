@@ -3,45 +3,95 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Offer盒子情报站 — 校招开启与泛商科科技求职动态</title>
-  <meta name="description" content="聚合中国校招与实习开启公告、雇主动态与求职日报，统一展示雇主、批次、届别、岗位方向、工作地点与官方网申直达链接。" />
+  <title>Offer盒子情报站 — 泛商科与互联网科技求职动态 · 每日精选与日报</title>
+  <meta name="description" content="追踪互联网科技、金融、咨询、快消、硬科技及国央企求职信源，汇总校招开启、雇主动态、面经攻略与行业风向。" />
   <link rel="icon" href="./favicon.ico" />
   <link rel="alternate" type="application/rss+xml" title="RSS" href="./feed.xml" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#/hiring">
-        <span class="brand-mark" aria-hidden="true">O</span>
-        <span>
-          <strong id="site-name">Offer盒子情报站</strong>
-          <small id="site-tagline">泛商科与科技求职者的每日情报雷达</small>
-        </span>
+  <div class="glass-shell">
+    <!-- Morandi ambient light-field wallpaper -->
+    <div class="glass-wallpaper" aria-hidden="true">
+      <div class="glass-blob a"></div>
+      <div class="glass-blob b"></div>
+      <div class="glass-blob c"></div>
+      <div class="glass-blob d"></div>
+      <div class="glass-blob e"></div>
+      <div class="glass-grain"></div>
+    </div>
+
+    <!-- Desktop floating glass sidebar -->
+    <aside class="sidebar glass-panel" aria-label="站点导航">
+      <a class="sidebar-brand" href="#/all">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span id="site-name">Offer盒子情报站</span>
       </a>
-      <nav class="nav" aria-label="主导航">
-        <a href="#/hiring" data-tab="hiring">校招开启</a>
-        <a href="#/featured" data-tab="featured">精选动态</a>
-        <a href="#/all" data-tab="all">全部动态</a>
-        <a href="#/reports" data-tab="reports">求职日报</a>
-      </nav>
-      <div class="topbar-meta">
-        <a class="ghost-link" href="./feed.xml" target="_blank" rel="noopener">RSS</a>
-        <a class="ghost-link" href="./llms.txt" target="_blank" rel="noopener">llms.txt</a>
+
+      <div class="nav-group">
+        <div class="nav-heading">内容</div>
+        <a class="nav-item" href="#/featured" data-tab="featured">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+          <span>精选</span>
+        </a>
+        <a class="nav-item" href="#/all" data-tab="all">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>全部求职动态</span>
+        </a>
+        <a class="nav-item" href="#/reports" data-tab="reports">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          <span>求职日报</span>
+        </a>
+        <a class="nav-item" href="#/starred" data-tab="starred">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v17l-6-4-6 4V4z"/></svg>
+          <span>收藏</span>
+        </a>
       </div>
-    </div>
-  </header>
 
-  <main class="container main" id="app">
-    <div class="loading">正在加载最新校招与求职情报…</div>
-  </main>
+      <div class="nav-group">
+        <div class="nav-heading">校招</div>
+        <a class="nav-item" href="#/hiring" data-tab="hiring">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2L12 3z"/></svg>
+          <span>校招开启</span>
+        </a>
+      </div>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span id="footer-note">Offer盒子情报站 · 聚焦泛商科与互联网科技求职情报</span>
-      <span id="updated-at" class="mono"></span>
-    </div>
-  </footer>
+      <div class="nav-sep"></div>
+
+      <div class="nav-group nav-secondary">
+        <a class="nav-item" href="./feed.xml" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5" fill="currentColor"/></svg>
+          <span>RSS 订阅</span>
+        </a>
+        <a class="nav-item" href="./llms.txt" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span>Agent / llms.txt</span>
+        </a>
+        <button type="button" class="nav-item" id="theme-toggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <span id="theme-label">切换深浅主题</span>
+        </button>
+      </div>
+
+      <div class="sidebar-foot">
+        <span id="updated-at" class="mono"></span>
+      </div>
+    </aside>
+
+    <!-- Main scrollable reader area -->
+    <main class="main" id="app">
+      <div class="loading">正在加载最新求职与校招动态…</div>
+    </main>
+
+    <!-- Mobile bottom glass tab bar -->
+    <nav class="phone-tabs glass-thick" aria-label="移动导航">
+      <a href="#/featured" data-tab="featured">精选</a>
+      <a href="#/all" data-tab="all">全部</a>
+      <a href="#/hiring" data-tab="hiring">校招</a>
+      <a href="#/reports" data-tab="reports">日报</a>
+      <a href="#/starred" data-tab="starred">收藏</a>
+    </nav>
+  </div>
 
   <script type="module" src="./app.js"></script>
 </body>
