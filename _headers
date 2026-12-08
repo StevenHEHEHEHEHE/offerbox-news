@@ -1,0 +1,4 @@
+/data/*
+  Cache-Control: public, max-age=60, stale-while-revalidate=300
+/feed.xml
+  Cache-Control: public, max-age=300

@@ -1,0 +1,85 @@
+{
+  "siteName": "Offer盒子情报站",
+  "tagline": "泛商科与科技求职者的每日情报雷达",
+  "description": "追踪互联网科技、金融、咨询、快消、硬科技及国央企求职信源，汇总校招开启、雇主动态、面经攻略与行业风向，每天 08:00 出一份求职日报。",
+  "footerNote": "聚焦泛商科与互联网科技求职情报",
+  "domain": "news.offerbox.com.de",
+  "generatedAt": "2026-12-08T07:37:43.105Z",
+  "demo": false,
+  "counts": {
+    "hiring": 19,
+    "featured": 0,
+    "all": 87,
+    "reports": 1
+  },
+  "categories": [
+    {
+      "key": "hiring",
+      "label": "招聘开启"
+    },
+    {
+      "key": "employer",
+      "label": "雇主动态"
+    },
+    {
+      "key": "industry",
+      "label": "行业风向"
+    },
+    {
+      "key": "guide",
+      "label": "求职攻略"
+    },
+    {
+      "key": "interview",
+      "label": "面经攻略"
+    },
+    {
+      "key": "report",
+      "label": "报告数据"
+    },
+    {
+      "key": "opinion",
+      "label": "职场观点"
+    }
+  ],
+  "hiringOptions": {
+    "batches": [
+      "秋招提前批",
+      "秋招正式批",
+      "秋招补录",
+      "春招",
+      "暑期实习",
+      "日常实习",
+      "管培生",
+      "校园招聘"
+    ],
+    "roleTracks": [
+      "技术研发",
+      "产品运营",
+      "战略商分",
+      "金融投行",
+      "管理咨询",
+      "市场销售",
+      "财务职能",
+      "管培生",
+      "综合多岗"
+    ],
+    "industries": [
+      "互联网科技",
+      "金融投资",
+      "咨询与四大",
+      "快消外企",
+      "新能源硬科技",
+      "国央企",
+      "其他"
+    ],
+    "companyTypes": [
+      "互联网大厂",
+      "国央企",
+      "外企",
+      "金融机构",
+      "独角兽/成长型",
+      "科研院所"
+    ]
+  }
+}

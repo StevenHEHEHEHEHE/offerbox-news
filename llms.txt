@@ -1,0 +1,15 @@
+# Offer盒子情报站
+
+> 追踪互联网科技、金融、咨询、快消、硬科技及国央企求职信源，汇总校招开启、雇主动态、面经攻略与行业风向，每天 08:00 出一份求职日报。
+
+静态快照更新时间：2026-12-08T07:37:43.105Z
+当前收录：校招开启 19 条 · 精选动态 0 条 · 全部动态 87 条
+
+## 静态数据接口（JSON / RSS）
+- 站点元信息：https://news.offerbox.com.de/data/meta.json
+- 校招开启（7+2 字段公约数）：https://news.offerbox.com.de/data/hiring.json
+- 精选动态：https://news.offerbox.com.de/data/featured.json
+- 全部动态：https://news.offerbox.com.de/data/all.json
+- 日报周报：https://news.offerbox.com.de/data/reports.json
+- 单篇详情：https://news.offerbox.com.de/data/items/<id>.json
+- RSS 订阅：https://news.offerbox.com.de/feed.xml

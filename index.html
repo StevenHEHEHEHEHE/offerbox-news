@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Offer盒子情报站 — 校招开启与泛商科科技求职动态</title>
+  <meta name="description" content="聚合中国校招与实习开启公告、雇主动态与求职日报，统一展示雇主、批次、届别、岗位方向、工作地点与官方网申直达链接。" />
+  <link rel="icon" href="./favicon.ico" />
+  <link rel="alternate" type="application/rss+xml" title="RSS" href="./feed.xml" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#/hiring">
+        <span class="brand-mark" aria-hidden="true">O</span>
+        <span>
+          <strong id="site-name">Offer盒子情报站</strong>
+          <small id="site-tagline">泛商科与科技求职者的每日情报雷达</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="#/hiring" data-tab="hiring">校招开启</a>
+        <a href="#/featured" data-tab="featured">精选动态</a>
+        <a href="#/all" data-tab="all">全部动态</a>
+        <a href="#/reports" data-tab="reports">求职日报</a>
+      </nav>
+      <div class="topbar-meta">
+        <a class="ghost-link" href="./feed.xml" target="_blank" rel="noopener">RSS</a>
+        <a class="ghost-link" href="./llms.txt" target="_blank" rel="noopener">llms.txt</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main" id="app">
+    <div class="loading">正在加载最新校招与求职情报…</div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span id="footer-note">Offer盒子情报站 · 聚焦泛商科与互联网科技求职情报</span>
+      <span id="updated-at" class="mono"></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

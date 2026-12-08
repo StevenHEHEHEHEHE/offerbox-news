@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Offer盒子情报站 — 精选</title>
+    <link>http://localhost:3000/</link>
+    <description>最新 50 条 Offer盒子情报站 精选摘要，附站内阅读与原文链接；想在阅读器里直接看全文，可改订 /feed/full.xml。</description>
+    <language>zh-CN</language>
+    <atom:link href="http://localhost:3000/feed.xml" rel="self" type="application/rss+xml" />
+    <ttl>30</ttl>
+    <generator>Offer盒子情报站 (http://localhost:3000/agent)</generator>
+
+  </channel>
+</rss>
