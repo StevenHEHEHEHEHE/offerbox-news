@@ -97,6 +97,8 @@ async function ensureBaseData() {
     state.meta = await fetchJson("./data/meta.json");
     document.title = `${state.meta.siteName} — 泛商科与互联网科技求职动态`;
     document.getElementById("site-name").textContent = state.meta.siteName;
+    const mobileSiteName = document.getElementById("mobile-site-name");
+    if (mobileSiteName) mobileSiteName.textContent = state.meta.siteName;
     document.getElementById("updated-at").textContent = fmtUpdated(state.meta.generatedAt);
   }
 }
