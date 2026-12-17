@@ -4,12 +4,10 @@ const THEME_KEY = "offerbox_static_theme_v1";
 
 const state = {
   meta: null,
-  hiring: null,
   featured: null,
   all: null,
   reports: null,
   allFilters: { category: "", q: "" },
-  hiringFilters: { batch: "", roleTrack: "", industry: "", companyType: "", q: "" },
   stars: loadStars(),
 };
 
@@ -115,26 +113,10 @@ function starIcon(starred) {
     : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v17l-6-4-6 4V4z"/></svg>`;
 }
 
-function renderHiringStrip(meta) {
-  if (!meta || !meta.employer) return "";
-  const tracks = (meta.roleTracks || []).slice(0, 2).join(" / ");
-  const locs = (meta.locations || []).slice(0, 2).join("·");
-  return `
-    <div class="hiring-strip">
-      <strong>${esc(meta.employer)}</strong>
-      <span class="badge badge-accent">${esc(meta.batch)}</span>
-      ${meta.graduationYear && meta.graduationYear !== "详见公告" ? `<span>${esc(meta.graduationYear)}</span>` : ""}
-      ${tracks ? `<span>· ${esc(tracks)}</span>` : ""}
-      ${locs ? `<span>· ${esc(locs)}</span>` : ""}
-      ${meta.applyUrlIsOfficial ? `<a class="apply-link" href="${esc(meta.applyUrl)}" target="_blank" rel="noopener noreferrer">直达网申 ↗</a>` : ""}
-    </div>
-  `;
-}
-
 function groupByDay(items) {
   const groups = new Map();
   for (const it of items) {
-    const day = fmtDate(it.timelineAt || it.publishedAt || it.openedAt) || "近期";
+    const day = fmtDate(it.timelineAt || it.publishedAt) || "近期";
     if (!groups.has(day)) groups.set(day, []);
     groups.get(day).push(it);
   }
@@ -159,7 +141,7 @@ function renderFeedTimeline(items, { showTags = true } = {}) {
             const at = it.timelineAt || it.publishedAt;
             const starred = state.stars.has(it.id);
             const tags = (it.tags || []).slice(0, 3);
-            const targetUrl = it.moduleMeta?.hiring?.applyUrl || it.links?.original || "";
+            const targetUrl = it.links?.original || "";
             const isExt = /^https?:\/\//i.test(targetUrl);
             const titleLink = isExt
               ? `<a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>`
@@ -179,7 +161,6 @@ function renderFeedTimeline(items, { showTags = true } = {}) {
                   </header>
                   <h3 class="card-title">${titleLink}</h3>
                   ${it.summary ? `<p class="card-summary">${esc(it.summary)}</p>` : ""}
-                  ${renderHiringStrip(it.moduleMeta?.hiring)}
                   ${showTags && (it.category || tags.length) ? `
                     <div class="card-tags">
                       ${it.category ? `<button type="button" data-jump-cat="${esc(it.category)}">${esc(catMap[it.category] || it.category)}</button>` : ""}
@@ -239,7 +220,7 @@ async function renderAllPage() {
 
   const pills = [
     `<button type="button" class="pill-btn ${!f.category ? "active" : ""}" data-cat="">全部</button>`,
-    ...(state.meta.categories || []).map((c) => `<button type="button" class="pill-btn ${f.category === c.key ? "active" : ""}" data-cat="${esc(c.key)}">${esc(c.label)}</button>`),
+    ...(state.meta.categories || []).filter((c) => c.inFilter !== false).map((c) => `<button type="button" class="pill-btn ${f.category === c.key ? "active" : ""}" data-cat="${esc(c.key)}">${esc(c.label)}</button>`),
   ].join("");
 
   appEl.innerHTML = `
@@ -274,7 +255,7 @@ async function renderFeaturedPage() {
   const items = state.featured.items || [];
   appEl.innerHTML = `
     <h1 class="page-title">精选</h1>
-    ${items.length ? renderFeedTimeline(items, { showTags: false }) : `<div class="card empty">暂无精选条目，可先前往 <a class="apply-link" href="#/all">全部求职动态</a> 或 <a class="apply-link" href="#/hiring">校招开启</a> 浏览。</div>`}
+    ${items.length ? renderFeedTimeline(items, { showTags: false }) : `<div class="card empty">暂无精选条目，可先前往 <a class="apply-link" href="#/all">全部求职动态</a> 或 <a class="apply-link" href="#/focus/interview">面经真题</a> 浏览。</div>`}
   `;
   bindCardActions(renderFeaturedPage);
 }
@@ -290,102 +271,18 @@ async function renderStarredPage() {
   bindCardActions(renderStarredPage);
 }
 
-function renderFilterRow(label, key, options, active) {
-  const chips = [
-    `<button type="button" class="chip ${!active ? "active" : ""}" data-fkey="${esc(key)}" data-fval="">全部</button>`,
-    ...options.map((opt) => `<button type="button" class="chip ${active === opt ? "active" : ""}" data-fkey="${esc(key)}" data-fval="${esc(opt)}">${esc(opt)}</button>`),
-  ].join("");
-  return `<div class="filter-row"><span class="filter-label">${esc(label)}</span>${chips}</div>`;
-}
-
-async function renderHiringPage() {
-  setActiveNav("hiring");
-  if (!state.hiring) state.hiring = await fetchJson("./data/hiring.json");
-  const f = state.hiringFilters;
-  const q = f.q.trim().toLowerCase();
-
-  const filtered = (state.hiring.items || []).filter((row) => {
-    if (f.batch && row.batch !== f.batch) return false;
-    if (f.roleTrack && !(row.roleTracks || []).includes(f.roleTrack)) return false;
-    if (f.industry && row.industry !== f.industry) return false;
-    if (f.companyType && row.companyType !== f.companyType) return false;
-    if (q) {
-      const hay = [row.employer, row.title, row.summary, ...(row.locations || []), ...(row.roleTracks || [])].join(" ").toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-
-  const opts = state.meta.hiringOptions;
-  const hasFilters = Boolean(f.batch || f.roleTrack || f.industry || f.companyType || f.q);
-
+// 导航“专题”：按 meta.focus 里主题的标签，列出全部动态里命中的条目。
+async function renderFocusPage(key) {
+  const topic = (state.meta.focus || []).find((t) => t.key === key);
+  if (!topic) return renderAllPage();
+  setActiveNav(`focus-${key}`);
+  if (!state.all) state.all = await fetchJson("./data/all.json");
+  const items = (state.all.items || []).filter((it) => (it.tags || []).some((t) => topic.tags.includes(t)));
   appEl.innerHTML = `
-    <div class="toolbar-row" style="margin-bottom: 12px;">
-      <h1 class="page-title" style="margin: 0;">校招开启</h1>
-      <span class="daybar-meta">共 ${filtered.length} / ${state.hiring.items.length} 条 · 统一展示 7+2 核心字段</span>
-    </div>
-
-    <section class="card filter-panel">
-      <form class="toolbar-row" id="hiring-search-form" style="margin-bottom: 4px;">
-        <div class="search-box" style="flex: 1;">
-          <input id="hiring-q" type="search" value="${esc(f.q)}" placeholder="搜索雇主名、城市或岗位关键词（如：字节、上海、管培生）" />
-        </div>
-        <div style="display:flex; gap:8px;">
-          <button type="submit" class="btn-primary">筛选</button>
-          ${hasFilters ? `<button type="button" class="chip" id="hiring-clear">清空</button>` : ""}
-        </div>
-      </form>
-      ${renderFilterRow("批次", "batch", opts.batches, f.batch)}
-      ${renderFilterRow("岗位", "roleTrack", opts.roleTracks, f.roleTrack)}
-      ${renderFilterRow("行业", "industry", opts.industries, f.industry)}
-      ${renderFilterRow("性质", "companyType", opts.companyTypes, f.companyType)}
-    </section>
-
-    ${filtered.length === 0 ? `<div class="card empty">暂无匹配的校招开启信息。</div>` : `
-      <div class="timeline-list">
-        ${filtered.map((row) => `
-          <article class="card card-hover">
-            <header class="card-head">
-              <strong style="font-size: 15.5px; color: var(--ink);">${esc(row.employer)}</strong>
-              <span class="badge badge-accent">${esc(row.batch)}</span>
-              <span class="badge">${esc(row.graduationYear)}</span>
-              ${row.industry ? `<span class="badge">${esc(row.industry)}</span>` : ""}
-              ${row.companyType ? `<span class="badge">${esc(row.companyType)}</span>` : ""}
-              <time class="mono" style="margin-left:auto;">${esc(fmtDate(row.openedAt))}</time>
-            </header>
-            <h3 class="card-title"><a href="${esc(row.applyUrl || row.originalUrl)}" target="_blank" rel="noopener noreferrer">${esc(row.title)}</a></h3>
-            ${row.summary ? `<p class="card-summary">${esc(row.summary)}</p>` : ""}
-            <div class="hiring-meta-foot">
-              <span><strong>岗位：</strong>${esc((row.roleTracks || []).join(" / "))}</span>
-              <span><strong>地点：</strong>${esc((row.locations || []).join(" · "))}</span>
-              <span><strong>来源：</strong>${esc(row.sourceName)}</span>
-              <a class="apply-link" href="${esc(row.applyUrl || row.originalUrl)}" target="_blank" rel="noopener noreferrer">
-                ${row.applyUrlIsOfficial ? "直达官方网申 ↗" : "查看原公告 ↗"}
-              </a>
-            </div>
-          </article>
-        `).join("")}
-      </div>
-    `}
+    <h1 class="page-title">${esc(topic.label)}</h1>
+    ${renderFeedTimeline(items, { showTags: true })}
   `;
-
-  document.getElementById("hiring-search-form")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    state.hiringFilters.q = document.getElementById("hiring-q").value || "";
-    renderHiringPage();
-  });
-  document.getElementById("hiring-clear")?.addEventListener("click", () => {
-    state.hiringFilters = { batch: "", roleTrack: "", industry: "", companyType: "", q: "" };
-    renderHiringPage();
-  });
-  for (const btn of appEl.querySelectorAll("[data-fkey]")) {
-    btn.addEventListener("click", () => {
-      const k = btn.dataset.fkey;
-      const v = btn.dataset.fval;
-      state.hiringFilters[k] = state.hiringFilters[k] === v ? "" : v;
-      renderHiringPage();
-    });
-  }
+  bindCardActions(() => renderFocusPage(key));
 }
 
 async function renderReportsPage() {
@@ -423,9 +320,6 @@ async function renderItemDetail(id) {
     return;
   }
 
-  const h = item.moduleMeta?.hiring;
-  const actionUrl = h?.applyUrl || item.links?.original || "#";
-
   appEl.innerHTML = `
     <a class="back-link" href="javascript:history.back()">← 返回列表</a>
     <article class="card" style="padding: 24px 28px;">
@@ -438,30 +332,10 @@ async function renderItemDetail(id) {
 
       <h1 style="margin: 12px 0 14px; font-size: 24px; line-height: 1.4;">${esc(item.title)}</h1>
 
-      ${h ? `
-        <section class="hiring-strip" style="display:block; padding: 14px 16px; margin: 16px 0;">
-          <div class="card-head">
-            <strong style="font-size: 16px; color: var(--ink);">${esc(h.employer)}</strong>
-            <span class="badge badge-accent">${esc(h.batch)}</span>
-            ${h.industry ? `<span class="badge">${esc(h.industry)}</span>` : ""}
-            ${h.companyType ? `<span class="badge">${esc(h.companyType)}</span>` : ""}
-            <a class="btn-primary" style="margin-left:auto;" href="${esc(actionUrl)}" target="_blank" rel="noopener noreferrer">
-              ${h.applyUrlIsOfficial ? "直达官方网申 ↗" : "查看原招聘公告 ↗"}
-            </a>
-          </div>
-          <dl class="detail-grid">
-            <div><dt>面向届别</dt><dd>${esc(h.graduationYear)}</dd></div>
-            <div><dt>岗位方向</dt><dd>${esc((h.roleTracks || []).join(" / "))}</dd></div>
-            <div><dt>工作地点</dt><dd>${esc((h.locations || []).join(" · "))}</dd></div>
-            <div><dt>发布/开启日期</dt><dd class="mono">${esc(fmtDate(h.openedAt))}</dd></div>
-          </dl>
-        </section>
-      ` : ""}
-
       ${item.summary ? `<section style="margin-top: 18px;"><div class="filter-label" style="margin-bottom: 6px; font-weight: 600;">AI 导读</div><p class="card-summary" style="font-size: 15.5px; color: var(--ink);">${esc(item.summary)}</p></section>` : ""}
       ${item.reason ? `<p class="card-reason">推荐理由：${esc(item.reason)}</p>` : ""}
 
-      <div class="hiring-meta-foot">
+      <div class="item-foot">
         <span>原文版权归来源方 <strong>${esc(item.source?.name || "")}</strong> 所有</span>
         ${item.links?.original ? `<a class="apply-link" href="${esc(item.links.original)}" target="_blank" rel="noopener noreferrer">访问原文链接 ↗</a>` : ""}
       </div>
@@ -475,8 +349,8 @@ async function router() {
     const hash = location.hash || "#/all";
     if (hash.startsWith("#/item/")) {
       await renderItemDetail(decodeURIComponent(hash.slice("#/item/".length)));
-    } else if (hash.startsWith("#/hiring")) {
-      await renderHiringPage();
+    } else if (hash.startsWith("#/focus/")) {
+      await renderFocusPage(hash.slice("#/focus/".length));
     } else if (hash.startsWith("#/featured")) {
       await renderFeaturedPage();
     } else if (hash.startsWith("#/reports")) {
@@ -493,7 +367,7 @@ async function router() {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) {
-    const input = document.getElementById("all-q") || document.getElementById("hiring-q");
+    const input = document.getElementById("all-q");
     if (input) {
       e.preventDefault();
       input.focus();

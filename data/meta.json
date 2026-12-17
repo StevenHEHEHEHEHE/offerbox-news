@@ -1,85 +1,70 @@
 {
   "siteName": "Offer盒子情报站",
   "tagline": "泛商科与科技求职者的每日情报雷达",
-  "description": "追踪互联网科技、金融、咨询、快消、硬科技及国央企求职信源，汇总校招开启、雇主动态、面经攻略与行业风向，每天 08:00 出一份求职日报。",
+  "description": "追踪互联网科技、金融、咨询、快消、硬科技及国央企求职信源，汇总面经真题、公司业绩与雇主动态、行业知识与求职攻略，每天 08:00 出一份求职日报。",
   "footerNote": "聚焦泛商科与互联网科技求职情报",
   "domain": "news.offerbox.com.de",
-  "generatedAt": "2026-12-08T09:03:03.716Z",
+  "generatedAt": "2026-12-17T17:43:29.148Z",
   "demo": false,
   "counts": {
-    "hiring": 19,
-    "featured": 0,
-    "all": 87,
-    "reports": 1
+    "featured": 16,
+    "all": 200,
+    "reports": 3
   },
   "categories": [
     {
       "key": "hiring",
-      "label": "招聘开启"
+      "label": "招聘开启",
+      "inFilter": false
     },
     {
       "key": "employer",
-      "label": "雇主动态"
+      "label": "雇主动态",
+      "inFilter": true
     },
     {
       "key": "industry",
-      "label": "行业风向"
+      "label": "行业风向",
+      "inFilter": true
     },
     {
       "key": "guide",
-      "label": "求职攻略"
+      "label": "求职攻略",
+      "inFilter": true
     },
     {
       "key": "interview",
-      "label": "面经攻略"
+      "label": "面经攻略",
+      "inFilter": true
     },
     {
       "key": "report",
-      "label": "报告数据"
+      "label": "报告数据",
+      "inFilter": true
     },
     {
       "key": "opinion",
-      "label": "职场观点"
+      "label": "职场观点",
+      "inFilter": true
     }
   ],
-  "hiringOptions": {
-    "batches": [
-      "秋招提前批",
-      "秋招正式批",
-      "秋招补录",
-      "春招",
-      "暑期实习",
-      "日常实习",
-      "管培生",
-      "校园招聘"
-    ],
-    "roleTracks": [
-      "技术研发",
-      "产品运营",
-      "战略商分",
-      "金融投行",
-      "管理咨询",
-      "市场销售",
-      "财务职能",
-      "管培生",
-      "综合多岗"
-    ],
-    "industries": [
-      "互联网科技",
-      "金融投资",
-      "咨询与四大",
-      "快消外企",
-      "新能源硬科技",
-      "国央企",
-      "其他"
-    ],
-    "companyTypes": [
-      "互联网大厂",
-      "国央企",
-      "外企",
-      "金融机构",
-      "独角兽/成长型",
-      "科研院所"
-    ]
-  }
+  "focus": [
+    {
+      "key": "interview",
+      "slug": "interview-guide",
+      "label": "面经真题",
+      "tags": [
+        "面经/真题",
+        "求职攻略"
+      ]
+    },
+    {
+      "key": "company",
+      "slug": "company-growth",
+      "label": "公司业绩",
+      "tags": [
+        "雇主动态"
+      ]
+    }
+  ]
 }
