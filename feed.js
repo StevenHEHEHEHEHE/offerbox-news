@@ -1,5 +1,5 @@
 // 情报列表：六个方向盒子 + 类型 + 搜索，左边列表、右边阅读面板（窄屏改用抽屉）。
-import { esc, glyph, parts, reducedMotion, weekday } from "./issue.js?v=1798132446308";
+import { esc, glyph, parts, reducedMotion, weekday } from "./issue.js?v=1798137003843";
 
 const PAGE = 40;
 const beijing = (iso) => new Date(Date.parse(iso) + 8 * 3_600_000).toISOString();
@@ -86,7 +86,7 @@ export function mountFeed(root, { meta, items, starred, seen, onlyStarred, param
   const bandKey = () => state.d || (state.t === "interview" ? "interview" : "");
   const query = () => state.q.trim().toLowerCase();
   const matches = (it, { d = state.d, t = type() } = {}) => {
-    if (d && it.section !== d) return false;
+    if (d && !it.directions.includes(d)) return false;
     if (!t.match(it)) return false;
     const q = query();
     return !q || [it.title, it.summary, it.source?.name, ...(it.tags || [])].join(" ").toLowerCase().includes(q);
@@ -110,12 +110,12 @@ export function mountFeed(root, { meta, items, starred, seen, onlyStarred, param
   }
 
   function renderHead() {
-    const row = signalOf(state.d), label = sectionLabel(meta, state.d);
+    const row = signalOf(state.d), label = sectionLabel(meta, state.d), lead = meta.sections.find((s) => s.key === state.d)?.lead;
     $("h1").textContent = label || (onlyStarred ? "收藏" : state.t === "interview" ? "面经" : "情报");
     $(".sub").innerHTML = row ? `${Number(issue.date.slice(5, 7))}月${Number(issue.date.slice(8, 10))}日的信号：<b>${esc(row.signal)}</b>。${esc(row.line)}`
       : onlyStarred ? "收藏只存在这台设备的浏览器里，换设备或清缓存会丢。"
       : state.t === "interview" ? "面试真题、流程和备考方法。先选你投的方向，再搜公司名。"
-      : label ? "这个方向的公开消息，按时间排。" : "日报背后的素材都在这里，按方向、类型和关键词翻。";
+      : lead ? `${lead.label}排在前面，${lead.rest}在后，各自按时间排。` : label ? "这个方向的公开消息，按时间排。" : "日报背后的素材都在这里，按方向、类型和关键词翻。";
     $(".bigglyph").innerHTML = glyph(row?.signal);
     $(".boxes").innerHTML = directions.map((d) => `<button type="button" class="dirbox${d.key && d.key === mine ? " mine" : ""}" data-key="${d.key}" data-d="${d.key}" aria-pressed="${d.key === state.d}">
       <b>${esc(d.label)}</b><small>${items.filter((it) => matches(it, { d: d.key })).length} 条</small>${glyph(signalOf(d.key)?.signal)}</button>`).join("");
@@ -123,8 +123,34 @@ export function mountFeed(root, { meta, items, starred, seen, onlyStarred, param
       .map((t) => `<button type="button" data-t="${t.key}" aria-pressed="${t.key === state.t}">${esc(t.label)}</button>`).join("");
   }
 
+  /** 有的方向分两段排：先放带指定标签的，其余在后；段内仍按时间。J/K 和“再看”按这个顺序走。 */
+  function segments() {
+    const found = items.filter((it) => matches(it));
+    const lead = meta.sections.find((s) => s.key === state.d)?.lead;
+    if (!lead) return [{ items: found }];
+    const first = (it) => (it.tags || []).includes(lead.tag);
+    return [{ label: lead.label, items: found.filter(first) }, { label: lead.rest, items: found.filter((it) => !first(it)) }]
+      .filter((s) => s.items.length);
+  }
+
+  /** 一段按天分组；“上次看到这里”画在本段新旧交界处。 */
+  function daysHtml(segment, visible) {
+    const days = new Map();
+    let divided = !seen || Date.parse(segment[0].timelineAt) <= seen;
+    for (const it of visible) {
+      const day = beijing(it.timelineAt).slice(0, 10);
+      if (!days.has(day)) days.set(day, []);
+      if (!divided && Date.parse(it.timelineAt) <= seen) { divided = true; days.get(day).push('<li class="seen">上次看到这里</li>'); }
+      days.get(day).push(rowHtml(it, { meta, starred, q: query(), withDate: false }));
+    }
+    const total = new Map();
+    for (const it of segment) { const day = beijing(it.timelineAt).slice(0, 10); total.set(day, (total.get(day) || 0) + 1); }
+    return [...days].map(([day, rows]) => `<section class="day"><h2 class="dayhead"><b>${Number(day.slice(8))}</b>${Number(day.slice(5, 7))}月 ${weekday(day)}<br>${total.get(day)} 条</h2><ol class="rows">${rows.join("")}</ol></section>`).join("");
+  }
+
   function renderList() {
-    list = items.filter((it) => matches(it));
+    const sections = segments();
+    list = sections.flatMap((s) => s.items);
     if (!list.length) {
       const filtered = state.d || state.t || state.q;
       listEl.innerHTML = `<div class="empty">${filtered
@@ -133,17 +159,12 @@ export function mountFeed(root, { meta, items, starred, seen, onlyStarred, param
       pane.hidden = true;
       return;
     }
-    const days = new Map();
-    let divided = !seen || Date.parse(list[0].timelineAt) <= seen;
-    for (const it of list.slice(0, state.shown)) {
-      const day = beijing(it.timelineAt).slice(0, 10);
-      if (!days.has(day)) days.set(day, []);
-      if (!divided && Date.parse(it.timelineAt) <= seen) { divided = true; days.get(day).push('<li class="seen">上次看到这里</li>'); }
-      days.get(day).push(rowHtml(it, { meta, starred, q: query(), withDate: false }));
-    }
-    const total = new Map();
-    for (const it of list) { const day = beijing(it.timelineAt).slice(0, 10); total.set(day, (total.get(day) || 0) + 1); }
-    listEl.innerHTML = [...days].map(([day, rows]) => `<section class="day"><h2 class="dayhead"><b>${Number(day.slice(8))}</b>${Number(day.slice(5, 7))}月 ${weekday(day)}<br>${total.get(day)} 条</h2><ol class="rows">${rows.join("")}</ol></section>`).join("")
+    let room = state.shown;
+    listEl.innerHTML = sections.map((s) => {
+      const visible = s.items.slice(0, room);
+      room -= visible.length;
+      return visible.length ? `${s.label ? `<h2 class="seghead">${esc(s.label)}<small>${s.items.length} 条</small></h2>` : ""}${daysHtml(s.items, visible)}` : "";
+    }).join("")
       + (list.length > state.shown ? `<button type="button" class="more-rows">再看 ${Math.min(PAGE, list.length - state.shown)} 条</button>` : "");
     pane.hidden = false;
     select(list.some((it) => it.id === state.open) ? state.open : list[0].id);

@@ -4,12 +4,12 @@
   "description": "追踪互联网科技、金融、咨询、快消、硬科技及国央企求职信源，汇总面经真题、公司业绩与雇主动态、行业知识与求职攻略，每天 08:00 出一份求职日报。",
   "footerNote": "聚焦泛商科与互联网科技求职情报",
   "domain": "news.offerbox.com.de",
-  "generatedAt": "2026-12-24T17:14:06.308Z",
+  "generatedAt": "2026-12-24T18:30:03.843Z",
   "demo": false,
   "counts": {
     "featured": 155,
-    "all": 262,
-    "reports": 7,
+    "all": 304,
+    "reports": 8,
     "issues": 1
   },
   "sections": [
@@ -35,7 +35,12 @@
     },
     {
       "key": "ai",
-      "label": "AI×"
+      "label": "AI×",
+      "lead": {
+        "tag": "AI岗位/技能",
+        "label": "岗位与技能",
+        "rest": "行业动态"
+      }
     }
   ],
   "categories": [

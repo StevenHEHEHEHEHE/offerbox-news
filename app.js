@@ -1,6 +1,6 @@
 // 站点外壳：路由、收藏与“我的方向”、抽屉。日报在 issue.js，情报列表在 feed.js。
-import { mountIssue, reducedMotion, dayLabel, weekday, esc, glyph } from "./issue.js?v=1798132446308";
-import { mountFeed, rowsHtml, readerHtml } from "./feed.js?v=1798132446308";
+import { mountIssue, reducedMotion, dayLabel, weekday, esc, glyph } from "./issue.js?v=1798137003843";
+import { mountFeed, rowsHtml, readerHtml } from "./feed.js?v=1798137003843";
 
 const STAR_KEY = "offerbox_static_stars_v1";
 const THEME_KEY = "offerbox_static_theme_v1";
@@ -97,7 +97,7 @@ async function homePage(date) {
   const issue = await load(`issues/${entry.date}`);
   const mine = direction.get();
   const label = meta.sections.find((s) => s.key === mine)?.label;
-  const own = label ? items.filter((it) => it.section === mine) : [];
+  const own = label ? items.filter((it) => it.directions.includes(mine)) : [];
   const stories = new Set(); // 同一件事的多篇报道只放最新一篇
   const fresh = (own.length ? own : items.filter((it) => it.selected))
     .filter((it) => !it.storyId || (!stories.has(it.storyId) && stories.add(it.storyId))).slice(0, 6);

@@ -73,6 +73,9 @@ kbd { font: 700 12px/1.6 var(--font-body); border: 1px solid currentColor; borde
 .split { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px; align-items: start; padding-top: 12px; }
 .day { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; }
 .day + .day { margin-top: 28px; }
+.seghead { display: flex; align-items: baseline; gap: 10px; font-size: 19px; font-weight: 900; padding-block: 4px 8px; border-bottom: 2px solid var(--text); }
+.seghead small { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.day + .seghead { margin-top: 44px; }
 .dayhead { position: sticky; top: calc(var(--nav) + 84px); align-self: start; font-size: 13px; line-height: 1.5; color: var(--muted); padding-top: 14px; }
 .dayhead b { display: block; font: 700 46px/.95 var(--font-figure); color: var(--text); font-variant-numeric: tabular-nums; }
 .rows { list-style: none; margin: 0; padding: 0; min-width: 0; }
