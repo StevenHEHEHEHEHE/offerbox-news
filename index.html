@@ -2,112 +2,59 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Offer盒子情报站 — 泛商科与互联网科技求职动态 · 每日精选与日报</title>
-  <meta name="description" content="追踪互联网科技、金融、咨询、快消、硬科技及国央企求职信源，汇总面经真题、公司业绩与雇主动态、行业知识与求职攻略。" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Offer盒子情报站 — 泛商科求职日报与情报</title>
+  <meta name="description" content="每天一期求职导师日报：先给判断，再按金融、互联网、快消·耐消、国央企、咨询和 AI× 分栏讲清楚影响谁、这周做什么。" />
+  <meta name="theme-color" content="#0f1633" />
   <link rel="icon" href="./favicon.ico" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-icon.png" />
+  <meta property="og:title" content="Offer盒子情报站" />
+  <meta property="og:description" content="每天一期求职导师日报：先给判断，再按方向讲清楚影响谁、这周做什么。" />
   <meta property="og:image" content="https://news.offerbox.com.de/icon.png" />
   <link rel="alternate" type="application/rss+xml" title="RSS" href="./feed.xml" />
-  <link rel="stylesheet" href="./style.css" />
+  <script>
+    // 首屏绘制前定好深浅色：读者选过就用选的，否则跟随系统。
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("offerbox_static_theme_v1"); } catch (e) {}
+      document.documentElement.dataset.theme = saved === "dark" || saved === "light" ? saved
+        : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    })();
+  </script>
+  <link rel="stylesheet" href="./issue.css?v=1798132446308" />
+  <link rel="stylesheet" href="./style.css?v=1798132446308" />
 </head>
 <body>
-  <div class="glass-shell">
-    <!-- Morandi ambient light-field wallpaper -->
-    <div class="glass-wallpaper" aria-hidden="true">
-      <div class="glass-blob a"></div>
-      <div class="glass-blob b"></div>
-      <div class="glass-blob c"></div>
-      <div class="glass-blob d"></div>
-      <div class="glass-blob e"></div>
-      <div class="glass-grain"></div>
+  <a class="skip" href="#app" id="skip">跳到正文</a>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#/"><img src="./icon-192.png" alt="" width="36" height="36" /><b id="site-name">Offer盒子情报站</b></a>
+      <nav class="mainnav" aria-label="主导航">
+        <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M4 7.5l8 4.5 8-4.5 M12 12v9"/></svg>日报</a>
+        <a href="#/feed" data-nav="feed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>情报</a>
+        <a href="#/feed?t=interview" data-nav="interview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-5 4v-4H4z M8 9h8M8 12h5"/></svg>面经</a>
+        <a href="#/issues" data-nav="issues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4z M4 10h16M8 3v4M16 3v4"/></svg>往期</a>
+        <a href="#/starred" data-nav="starred"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>收藏</a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="search-open" aria-label="搜索情报"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z M15.5 15.5L21 21"/></svg><span>搜索</span><kbd>/</kbd></button>
+        <button type="button" id="theme-toggle" aria-label="切换深浅色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16z" fill="currentColor"/><circle cx="12" cy="12" r="8"/></svg></button>
+      </div>
     </div>
+  </header>
 
-    <!-- Desktop floating glass sidebar -->
-    <aside class="sidebar glass-panel" aria-label="站点导航">
-      <a class="sidebar-brand" href="#/all">
-        <img class="brand-logo" src="./icon.png" alt="" width="28" height="28" />
-        <span id="site-name">Offer盒子情报站</span>
-      </a>
+  <main id="app" tabindex="-1"><p class="wrap loading">正在加载…</p></main>
 
-      <div class="nav-group">
-        <div class="nav-heading">内容</div>
-        <a class="nav-item" href="#/featured" data-tab="featured">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
-          <span>精选</span>
-        </a>
-        <a class="nav-item" href="#/all" data-tab="all">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-          <span>全部求职动态</span>
-        </a>
-        <a class="nav-item" href="#/reports" data-tab="reports">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-          <span>求职日报</span>
-        </a>
-        <a class="nav-item" href="#/starred" data-tab="starred">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v17l-6-4-6 4V4z"/></svg>
-          <span>收藏</span>
-        </a>
-      </div>
+  <footer class="foot">
+    <div class="wrap">
+      <p id="footnote"></p>
+      <p><span id="updated-at"></span></p>
+    </div>
+  </footer>
 
-      <div class="nav-group">
-        <div class="nav-heading">专题</div>
-        <a class="nav-item" href="#/focus/interview" data-tab="focus-interview">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>
-          <span>面经真题</span>
-        </a>
-        <a class="nav-item" href="#/focus/company" data-tab="focus-company">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
-          <span>公司业绩</span>
-        </a>
-      </div>
-
-      <div class="nav-sep"></div>
-
-      <div class="nav-group nav-secondary">
-        <a class="nav-item" href="./feed.xml" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5" fill="currentColor"/></svg>
-          <span>RSS 订阅</span>
-        </a>
-        <a class="nav-item" href="./llms.txt" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          <span>Agent / llms.txt</span>
-        </a>
-        <button type="button" class="nav-item" id="theme-toggle">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          <span id="theme-label">切换深浅主题</span>
-        </button>
-      </div>
-
-      <div class="sidebar-foot">
-        <span id="updated-at" class="mono"></span>
-      </div>
-    </aside>
-
-    <!-- Mobile top brand header -->
-    <header class="mobile-header glass-panel">
-      <a class="mobile-brand" href="#/all">
-        <img class="brand-logo" src="./icon.png" alt="" width="26" height="26" />
-        <span id="mobile-site-name">Offer盒子情报站</span>
-      </a>
-    </header>
-
-    <!-- Main scrollable reader area -->
-    <main class="main" id="app">
-      <div class="loading">正在加载最新求职动态…</div>
-    </main>
-
-    <!-- Mobile bottom glass tab bar -->
-    <nav class="phone-tabs glass-thick" aria-label="移动导航">
-      <a href="#/featured" data-tab="featured">精选</a>
-      <a href="#/all" data-tab="all">全部</a>
-      <a href="#/focus/interview" data-tab="focus-interview">面经</a>
-      <a href="#/reports" data-tab="reports">日报</a>
-      <a href="#/starred" data-tab="starred">收藏</a>
-    </nav>
-  </div>
-
-  <script type="module" src="./app.js"></script>
+  <dialog class="drawer" id="drawer" aria-label="情报详情"></dialog>
+  <p class="toast" id="toast" role="status"></p>
+  <script type="module" src="./app.js?v=1798132446308"></script>
 </body>
 </html>

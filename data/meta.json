@@ -4,13 +4,40 @@
   "description": "追踪互联网科技、金融、咨询、快消、硬科技及国央企求职信源，汇总面经真题、公司业绩与雇主动态、行业知识与求职攻略，每天 08:00 出一份求职日报。",
   "footerNote": "聚焦泛商科与互联网科技求职情报",
   "domain": "news.offerbox.com.de",
-  "generatedAt": "2026-12-17T17:43:29.148Z",
+  "generatedAt": "2026-12-24T17:14:06.308Z",
   "demo": false,
   "counts": {
-    "featured": 16,
-    "all": 200,
-    "reports": 3
+    "featured": 155,
+    "all": 262,
+    "reports": 7,
+    "issues": 1
   },
+  "sections": [
+    {
+      "key": "finance",
+      "label": "金融"
+    },
+    {
+      "key": "internet",
+      "label": "互联网"
+    },
+    {
+      "key": "consumer",
+      "label": "快消·耐消"
+    },
+    {
+      "key": "soe",
+      "label": "国央企"
+    },
+    {
+      "key": "consulting",
+      "label": "咨询"
+    },
+    {
+      "key": "ai",
+      "label": "AI×"
+    }
+  ],
   "categories": [
     {
       "key": "hiring",
@@ -46,25 +73,6 @@
       "key": "opinion",
       "label": "职场观点",
       "inFilter": true
-    }
-  ],
-  "focus": [
-    {
-      "key": "interview",
-      "slug": "interview-guide",
-      "label": "面经真题",
-      "tags": [
-        "面经/真题",
-        "求职攻略"
-      ]
-    },
-    {
-      "key": "company",
-      "slug": "company-growth",
-      "label": "公司业绩",
-      "tags": [
-        "雇主动态"
-      ]
     }
   ]
 }

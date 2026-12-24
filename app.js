@@ -1,380 +1,284 @@
-// 1:1 Morandi × Apple Glass static reader matching apps/web layout & interactions.
+// 站点外壳：路由、收藏与“我的方向”、抽屉。日报在 issue.js，情报列表在 feed.js。
+import { mountIssue, reducedMotion, dayLabel, weekday, esc, glyph } from "./issue.js?v=1798132446308";
+import { mountFeed, rowsHtml, readerHtml } from "./feed.js?v=1798132446308";
+
 const STAR_KEY = "offerbox_static_stars_v1";
 const THEME_KEY = "offerbox_static_theme_v1";
+const DIRECTION_KEY = "offerbox_static_direction_v1";
+const SEEN_KEY = "offerbox_static_seen_v1";
 
-const state = {
-  meta: null,
-  featured: null,
-  all: null,
-  reports: null,
-  allFilters: { category: "", q: "" },
-  stars: loadStars(),
+const app = document.getElementById("app");
+const drawer = document.getElementById("drawer");
+
+/* ---------- 本机存储：隐私模式下可能读写失败，失败就当没存过 ---------- */
+const read = (key, store = localStorage) => { try { return store.getItem(key); } catch { return null; } };
+const write = (key, value, store = localStorage) => { try { value === null ? store.removeItem(key) : store.setItem(key, value); } catch {} };
+
+/* ---------- 数据 ---------- */
+const cache = new Map();
+/** 取一个数据文件；同一文件只取一次，失败的不留着，下次再试。 */
+function load(name) {
+  if (!cache.has(name)) {
+    cache.set(name, fetch(`./data/${name}.json`).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }).catch((error) => { cache.delete(name); throw error; }));
+  }
+  return cache.get(name);
+}
+
+/** 全部条目：精选可能比“全部”里最早的一条还早，合在一起按时间倒排。 */
+let itemsPromise;
+function loadItems() {
+  itemsPromise ??= Promise.all([load("all"), load("featured")]).then(([all, featured]) => {
+    const byId = new Map(all.items.map((it) => [it.id, it]));
+    for (const it of featured.items) byId.set(it.id, { ...it, selected: true });
+    return [...byId.values()].sort((a, b) => Date.parse(b.timelineAt) - Date.parse(a.timelineAt));
+  }).catch((error) => { itemsPromise = undefined; throw error; });
+  return itemsPromise;
+}
+
+/* ---------- 读者状态 ---------- */
+const starred = new Set((() => { try { return JSON.parse(read(STAR_KEY) || "[]"); } catch { return []; } })());
+const direction = {
+  get: () => read(DIRECTION_KEY),
+  set: (key) => { write(DIRECTION_KEY, key); toast(key ? "记住了，下次先看这个方向" : "已取消"); },
 };
-
-const appEl = document.getElementById("app");
-const WEEKDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
-
-function loadStars() {
-  try {
-    const raw = localStorage.getItem(STAR_KEY);
-    return new Set(raw ? JSON.parse(raw) : []);
-  } catch {
-    return new Set();
-  }
+/** 上次来时最新一条的时间；同一次访问里保持不变，刷新也不丢分隔线。 */
+function lastSeen(newest) {
+  const session = read(SEEN_KEY, sessionStorage);
+  if (session !== null) return Number(session);
+  const seen = Number(read(SEEN_KEY) || 0);
+  write(SEEN_KEY, String(seen), sessionStorage);
+  write(SEEN_KEY, String(newest));
+  return seen;
 }
 
-function toggleStar(id) {
-  if (state.stars.has(id)) state.stars.delete(id);
-  else state.stars.add(id);
-  try {
-    localStorage.setItem(STAR_KEY, JSON.stringify([...state.stars]));
-  } catch {}
+let toastTimer;
+function toast(text) {
+  const el = document.getElementById("toast");
+  el.textContent = text;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 1800);
 }
 
-function initTheme() {
-  const saved = (() => { try { return localStorage.getItem(THEME_KEY); } catch { return null; } })();
-  if (saved === "dark" || saved === "light") {
-    document.documentElement.dataset.theme = saved;
-  } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-    document.documentElement.dataset.theme = "dark";
-  }
-  const btn = document.getElementById("theme-toggle");
-  btn?.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem(THEME_KEY, next); } catch {}
-  });
-}
-
-function esc(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function toBeijing(iso) {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  return new Date(d.getTime() + 8 * 3600_000);
-}
-
-function fmtDate(iso) {
-  const bj = toBeijing(iso);
-  return bj ? bj.toISOString().slice(0, 10) : "";
-}
-
-function fmtTime(iso) {
-  const bj = toBeijing(iso);
-  return bj ? bj.toISOString().slice(11, 16) : "";
-}
-
-function fmtDayHeading(dayStr) {
-  const d = new Date(`${dayStr}T00:00:00Z`);
-  if (Number.isNaN(d.getTime())) return { label: dayStr, weekday: "" };
-  const m = d.getUTCMonth() + 1;
-  const day = d.getUTCDate();
-  return { label: `${m}月${day}日`, weekday: WEEKDAYS[d.getUTCDay()] || "" };
-}
-
-function fmtUpdated(iso) {
-  const bj = toBeijing(iso);
-  return bj ? `更新于 ${bj.toISOString().slice(5, 10)} ${bj.toISOString().slice(11, 16)}` : "";
-}
-
-async function fetchJson(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
-
-async function ensureBaseData() {
-  if (!state.meta) {
-    state.meta = await fetchJson("./data/meta.json");
-    document.title = `${state.meta.siteName} — 泛商科与互联网科技求职动态`;
-    document.getElementById("site-name").textContent = state.meta.siteName;
-    const mobileSiteName = document.getElementById("mobile-site-name");
-    if (mobileSiteName) mobileSiteName.textContent = state.meta.siteName;
-    document.getElementById("updated-at").textContent = fmtUpdated(state.meta.generatedAt);
-  }
-}
-
-function setActiveNav(tab) {
-  for (const el of document.querySelectorAll("[data-tab]")) {
-    el.classList.toggle("active", el.dataset.tab === tab);
-  }
-}
-
-function starIcon(starred) {
-  return starred
-    ? `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v17l-6-4-6 4V4z"/></svg>`
-    : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v17l-6-4-6 4V4z"/></svg>`;
-}
-
-function groupByDay(items) {
-  const groups = new Map();
-  for (const it of items) {
-    const day = fmtDate(it.timelineAt || it.publishedAt) || "近期";
-    if (!groups.has(day)) groups.set(day, []);
-    groups.get(day).push(it);
-  }
-  return [...groups.entries()];
-}
-
-function renderFeedTimeline(items, { showTags = true } = {}) {
-  if (!items.length) return `<div class="card empty">暂无符合条件的求职动态。</div>`;
-  const catMap = Object.fromEntries((state.meta.categories || []).map((c) => [c.key, c.label]));
-  const days = groupByDay(items);
-
-  return days.map(([day, rows]) => {
-    const { label, weekday } = fmtDayHeading(day);
-    return `
-      <section class="day-group">
-        <div class="daybar-glass">
-          <span class="daybar-date">${esc(label)}</span>
-          <span class="daybar-meta">${esc(weekday)} · ${rows.length} 条</span>
-        </div>
-        <div class="timeline-list">
-          ${rows.map((it) => {
-            const at = it.timelineAt || it.publishedAt;
-            const starred = state.stars.has(it.id);
-            const tags = (it.tags || []).slice(0, 3);
-            const targetUrl = it.links?.original || "";
-            const isExt = /^https?:\/\//i.test(targetUrl);
-            const titleLink = isExt
-              ? `<a href="${esc(targetUrl)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>`
-              : `<a href="#/item/${encodeURIComponent(it.id)}">${esc(it.title)}</a>`;
-            return `
-              <div class="timeline-row">
-                <div class="time-rail mono">${esc(fmtTime(at))}</div>
-                <article class="card card-hover">
-                  <header class="card-head">
-                    <span>${esc(it.source?.name || "")}</span>
-                    <div class="card-head-right">
-                      ${it.score != null ? `<span class="score-label">AI 评分 <strong class="mono">${esc(it.score)}</strong></span>` : ""}
-                      <button type="button" class="star-btn ${starred ? "starred" : ""}" data-star="${esc(it.id)}" aria-label="收藏">
-                        ${starIcon(starred)}
-                      </button>
-                    </div>
-                  </header>
-                  <h3 class="card-title">${titleLink}</h3>
-                  ${it.summary ? `<p class="card-summary">${esc(it.summary)}</p>` : ""}
-                  ${showTags && (it.category || tags.length) ? `
-                    <div class="card-tags">
-                      ${it.category ? `<button type="button" data-jump-cat="${esc(it.category)}">${esc(catMap[it.category] || it.category)}</button>` : ""}
-                      ${tags.map((t) => `<button type="button" data-jump-q="${esc(t)}">#${esc(t)}</button>`).join("")}
-                    </div>
-                  ` : ""}
-                  ${it.reason ? `<p class="card-reason">推荐理由：${esc(it.reason)}</p>` : ""}
-                </article>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      </section>
-    `;
-  }).join("");
-}
-
-function bindCardActions(rerender) {
-  for (const btn of appEl.querySelectorAll("[data-star]")) {
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      toggleStar(btn.dataset.star);
-      rerender();
-    });
-  }
-  for (const btn of appEl.querySelectorAll("[data-jump-cat]")) {
-    btn.addEventListener("click", () => {
-      state.allFilters.category = btn.dataset.jumpCat;
-      location.hash = "#/all";
-      renderAllPage();
-    });
-  }
-  for (const btn of appEl.querySelectorAll("[data-jump-q]")) {
-    btn.addEventListener("click", () => {
-      state.allFilters.q = btn.dataset.jumpQ;
-      location.hash = "#/all";
-      renderAllPage();
-    });
-  }
-}
-
-async function renderAllPage() {
-  setActiveNav("all");
-  if (!state.all) state.all = await fetchJson("./data/all.json");
-  const f = state.allFilters;
-  const q = f.q.trim().toLowerCase();
-
-  const filtered = (state.all.items || []).filter((it) => {
-    if (f.category && it.category !== f.category) return false;
-    if (q) {
-      const hay = [it.title, it.summary, it.source?.name, ...(it.tags || [])].join(" ").toLowerCase();
-      if (!hay.includes(q)) return false;
+/* 收藏、复制链接在列表、阅读面板和抽屉里都有，统一在这里处理。 */
+document.addEventListener("click", async (e) => {
+  const star = e.target.closest("[data-star]");
+  if (star) {
+    const id = star.dataset.star, on = !starred.has(id);
+    on ? starred.add(id) : starred.delete(id);
+    write(STAR_KEY, JSON.stringify([...starred]));
+    for (const button of document.querySelectorAll(`[data-star="${CSS.escape(id)}"]`)) {
+      button.setAttribute("aria-pressed", String(on));
+      if (button.dataset.text) button.textContent = on ? "已收藏" : "收藏";
     }
-    return true;
-  });
-
-  const pills = [
-    `<button type="button" class="pill-btn ${!f.category ? "active" : ""}" data-cat="">全部</button>`,
-    ...(state.meta.categories || []).filter((c) => c.inFilter !== false).map((c) => `<button type="button" class="pill-btn ${f.category === c.key ? "active" : ""}" data-cat="${esc(c.key)}">${esc(c.label)}</button>`),
-  ].join("");
-
-  appEl.innerHTML = `
-    <h1 class="page-title">全部求职动态</h1>
-    <div class="toolbar-row">
-      <div class="pill-track">${pills}</div>
-      <form class="search-box" id="all-search-form">
-        <input id="all-q" type="search" value="${esc(f.q)}" placeholder="搜索标题、摘要…" />
-        <span class="kbd">/</span>
-      </form>
-    </div>
-    ${renderFeedTimeline(filtered, { showTags: true })}
-  `;
-
-  document.getElementById("all-search-form")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    state.allFilters.q = document.getElementById("all-q").value || "";
-    renderAllPage();
-  });
-  for (const btn of appEl.querySelectorAll("[data-cat]")) {
-    btn.addEventListener("click", () => {
-      state.allFilters.category = btn.dataset.cat;
-      renderAllPage();
-    });
-  }
-  bindCardActions(renderAllPage);
-}
-
-async function renderFeaturedPage() {
-  setActiveNav("featured");
-  if (!state.featured) state.featured = await fetchJson("./data/featured.json");
-  const items = state.featured.items || [];
-  appEl.innerHTML = `
-    <h1 class="page-title">精选</h1>
-    ${items.length ? renderFeedTimeline(items, { showTags: false }) : `<div class="card empty">暂无精选条目，可先前往 <a class="apply-link" href="#/all">全部求职动态</a> 或 <a class="apply-link" href="#/focus/interview">面经真题</a> 浏览。</div>`}
-  `;
-  bindCardActions(renderFeaturedPage);
-}
-
-async function renderStarredPage() {
-  setActiveNav("starred");
-  if (!state.all) state.all = await fetchJson("./data/all.json");
-  const items = (state.all.items || []).filter((it) => state.stars.has(it.id));
-  appEl.innerHTML = `
-    <h1 class="page-title">收藏</h1>
-    ${items.length ? renderFeedTimeline(items, { showTags: true }) : `<div class="card empty">还没有收藏任何条目，点击卡片右上角书签即可保存在本机浏览器。</div>`}
-  `;
-  bindCardActions(renderStarredPage);
-}
-
-// 导航“专题”：按 meta.focus 里主题的标签，列出全部动态里命中的条目。
-async function renderFocusPage(key) {
-  const topic = (state.meta.focus || []).find((t) => t.key === key);
-  if (!topic) return renderAllPage();
-  setActiveNav(`focus-${key}`);
-  if (!state.all) state.all = await fetchJson("./data/all.json");
-  const items = (state.all.items || []).filter((it) => (it.tags || []).some((t) => topic.tags.includes(t)));
-  appEl.innerHTML = `
-    <h1 class="page-title">${esc(topic.label)}</h1>
-    ${renderFeedTimeline(items, { showTags: true })}
-  `;
-  bindCardActions(() => renderFocusPage(key));
-}
-
-async function renderReportsPage() {
-  setActiveNav("reports");
-  if (!state.reports) state.reports = await fetchJson("./data/reports.json");
-  const list = state.reports.reports || [];
-  const kindLabel = { daily: "求职日报", weekly: "求职周报", monthly: "求职月报" };
-
-  appEl.innerHTML = `
-    <h1 class="page-title">求职日报</h1>
-    ${list.length === 0 ? `<div class="card empty">暂无已出刊的日报或周报。</div>` : `
-      <div class="timeline-list">
-        ${list.map((r) => `
-          <article class="card">
-            <header class="card-head">
-              <span class="badge badge-accent">${esc(kindLabel[r.kind] || r.kind)}</span>
-              <time class="mono" style="margin-left:auto;">${esc(r.key)}</time>
-            </header>
-            <h2 class="card-title">${esc(r.title)}</h2>
-            ${r.summary ? `<p class="card-summary">${esc(r.summary)}</p>` : ""}
-          </article>
-        `).join("")}
-      </div>
-    `}
-  `;
-}
-
-async function renderItemDetail(id) {
-  setActiveNav("");
-  let item;
-  try {
-    item = await fetchJson(`./data/items/${encodeURIComponent(id)}.json`);
-  } catch {
-    appEl.innerHTML = `<div class="card empty">未找到该条目。<p><a class="apply-link" href="#/all">返回全部求职动态</a></p></div>`;
+    toast(on ? "已收藏，存在这台设备上" : "已取消收藏");
     return;
   }
-
-  appEl.innerHTML = `
-    <a class="back-link" href="javascript:history.back()">← 返回列表</a>
-    <article class="card" style="padding: 24px 28px;">
-      <header class="card-head">
-        <strong style="color: var(--ink-2);">${esc(item.source?.name || "")}</strong>
-        <span>·</span>
-        <time class="mono">${esc(fmtDate(item.publishedAt || item.timelineAt))} ${esc(fmtTime(item.publishedAt || item.timelineAt))}</time>
-        ${item.score != null ? `<span class="score-label" style="margin-left:auto;">AI 评分 <strong class="mono">${esc(item.score)}</strong></span>` : ""}
-      </header>
-
-      <h1 style="margin: 12px 0 14px; font-size: 24px; line-height: 1.4;">${esc(item.title)}</h1>
-
-      ${item.summary ? `<section style="margin-top: 18px;"><div class="filter-label" style="margin-bottom: 6px; font-weight: 600;">AI 导读</div><p class="card-summary" style="font-size: 15.5px; color: var(--ink);">${esc(item.summary)}</p></section>` : ""}
-      ${item.reason ? `<p class="card-reason">推荐理由：${esc(item.reason)}</p>` : ""}
-
-      <div class="item-foot">
-        <span>原文版权归来源方 <strong>${esc(item.source?.name || "")}</strong> 所有</span>
-        ${item.links?.original ? `<a class="apply-link" href="${esc(item.links.original)}" target="_blank" rel="noopener noreferrer">访问原文链接 ↗</a>` : ""}
-      </div>
-    </article>
-  `;
-}
-
-async function router() {
-  try {
-    await ensureBaseData();
-    const hash = location.hash || "#/all";
-    if (hash.startsWith("#/item/")) {
-      await renderItemDetail(decodeURIComponent(hash.slice("#/item/".length)));
-    } else if (hash.startsWith("#/focus/")) {
-      await renderFocusPage(hash.slice("#/focus/".length));
-    } else if (hash.startsWith("#/featured")) {
-      await renderFeaturedPage();
-    } else if (hash.startsWith("#/reports")) {
-      await renderReportsPage();
-    } else if (hash.startsWith("#/starred")) {
-      await renderStarredPage();
-    } else {
-      await renderAllPage();
-    }
-  } catch (err) {
-    appEl.innerHTML = `<div class="card empty">加载静态快照失败：${esc(err?.message || err)}</div>`;
-  }
-}
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) {
-    const input = document.getElementById("all-q");
-    if (input) {
-      e.preventDefault();
-      input.focus();
-    }
+  const copy = e.target.closest("[data-copy]");
+  if (copy) {
+    try {
+      await navigator.clipboard.writeText(new URL(`#/item/${encodeURIComponent(copy.dataset.copy)}`, location.href).href);
+      toast("链接已复制");
+    } catch { toast("浏览器不允许复制，请从地址栏复制"); }
   }
 });
 
-initTheme();
-window.addEventListener("hashchange", router);
-router();
+/* ---------- 页面 ---------- */
+async function homePage(date) {
+  const [meta, index, items] = await Promise.all([load("meta"), load("issues"), loadItems()]);
+  const entry = date ? index.issues.find((i) => i.date === date) : index.issues[0];
+  if (!entry) {
+    if (date) return messagePage("没有这一期", "这一天没有出刊，或者链接写错了。", "#/issues", "看往期");
+    return feedPage(new URLSearchParams()); // 还没有日报时，首页就是情报
+  }
+  const issue = await load(`issues/${entry.date}`);
+  const mine = direction.get();
+  const label = meta.sections.find((s) => s.key === mine)?.label;
+  const own = label ? items.filter((it) => it.section === mine) : [];
+  const stories = new Set(); // 同一件事的多篇报道只放最新一篇
+  const fresh = (own.length ? own : items.filter((it) => it.selected))
+    .filter((it) => !it.storyId || (!stories.has(it.storyId) && stories.add(it.storyId))).slice(0, 6);
+  return {
+    title: `${dayLabel(entry.date)}日报`, nav: date && entry !== index.issues[0] ? "issues" : "home", items: fresh,
+    mount() {
+      app.innerHTML = `<div id="issue"></div>
+        ${fresh.length ? `<section class="wrap fresh"><div class="sectionhead"><h2>${own.length ? `${esc(label)}的最新情报` : "最新精选情报"}</h2>
+          <a href="#/feed${own.length ? `?d=${mine}` : ""}">看全部情报</a></div>
+          <ol class="rows">${rowsHtml(fresh, { meta, starred })}</ol></section>` : ""}`;
+      return mountIssue(document.getElementById("issue"), issue, { direction });
+    },
+  };
+}
+
+async function feedPage(params, onlyStarred = false) {
+  const [meta, index, all] = await Promise.all([load("meta"), load("issues"), loadItems()]);
+  const items = onlyStarred ? all.filter((it) => starred.has(it.id)) : all;
+  const seen = onlyStarred ? 0 : lastSeen(Date.parse(all[0]?.timelineAt) || 0);
+  const interview = params.get("t") === "interview";
+  return {
+    title: onlyStarred ? "收藏" : interview ? "面经" : "情报",
+    nav: onlyStarred ? "starred" : interview ? "interview" : "feed", items: all,
+    mount: () => mountFeed(app, {
+      meta, items, starred, seen, onlyStarred, params,
+      issue: index.issues[0], mine: direction.get(), onRoute: (nav) => { current.route = location.hash; markNav(nav); },
+    }),
+  };
+}
+
+async function issuesPage() {
+  const [meta, index, { reports }, items] = await Promise.all([load("meta"), load("issues"), load("reports"), loadItems()]);
+  const known = new Set(items.map((it) => it.id));
+  const kinds = { daily: "日报", weekly: "周报", monthly: "月报" };
+  const written = reports.filter((r) => r.sections?.some((s) => s.items?.length));
+  const rows = index.issues.map((issue) => `<tr>
+    <td class="date"><a href="#/issue/${issue.date}"><b>${issue.date.slice(5).replace("-", ".")}</b><span>${esc(issue.headline)}<small>${issue.date.slice(0, 4)} ${weekday(issue.date)}</small></span></a></td>
+    ${meta.sections.map((s) => {
+      const signal = issue.table.find((r) => r.section === s.label)?.signal;
+      return `<td data-key="${s.key}" data-label="${esc(s.label)}"${signal ? `>${glyph(signal)}${esc(signal)}` : ' class="none">本期没写'}</td>`;
+    }).join("")}</tr>`).join("");
+  return {
+    title: "往期", nav: "issues",
+    mount() {
+      app.innerHTML = `<header class="band archive"><div class="wrap">
+          <h1>往期</h1><p class="sub">每期对各方向的判断放在一起，看信号怎么变。</p>
+          ${rows ? `<table class="matrix"><thead><tr><th scope="col">日期</th>${meta.sections.map((s) => `<th scope="col">${esc(s.label)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`
+            : `<p class="sub">第一期还没出刊。先去<a href="#/feed">情报</a>看看。</p>`}
+        </div></header>
+        ${written.length ? `<section class="wrap"><div class="sectionhead"><h2>自动汇总</h2><p>系统按时间窗整理的要闻，没有导师判断。</p></div>
+          <ul class="reports">${written.map((r) => `<li><details><summary>${esc(kinds[r.kind] || "")} ${esc(r.key)}<small>${r.sections.reduce((n, s) => n + (s.items?.length || 0), 0)} 条</small></summary>
+            <div>${r.summary ? `<p>${esc(r.summary)}</p>` : ""}${r.sections.map((s) => `<h3>${esc(s.label)}</h3><ul>${(s.items || []).map((it) => `<li>${known.has(it.itemId) ? `<a href="#/item/${encodeURIComponent(it.itemId)}">${esc(it.title)}</a>`
+              : /^https?:/.test(it.sourceUrl) ? `<a href="${esc(it.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(it.title)}</a>` : esc(it.title)}</li>`).join("")}</ul>`).join("")}</div></details></li>`).join("")}</ul></section>` : ""}`;
+    },
+  };
+}
+
+function messagePage(title, text, href, action) {
+  return { title, nav: "", mount() { app.innerHTML = `<div class="wrap empty"><h2>${esc(title)}</h2><p>${esc(text)}</p><a class="go" href="${href}">${esc(action)}</a></div>`; } };
+}
+
+const findItem = async (id) => (await loadItems()).find((it) => it.id === id) ?? load(`items/${encodeURIComponent(id)}`);
+
+/** 直接打开条目链接（RSS、别人分享的）时的整页。 */
+async function itemPage(id) {
+  const [meta, items] = await Promise.all([load("meta"), loadItems()]);
+  let item;
+  try { item = await findItem(id); } catch { return messagePage("这条已经不在库里了", "快照只保留最近的情报。", "#/feed", "看最新情报"); }
+  return { title: item.title, nav: "feed", mount() { app.innerHTML = `<div class="wrap single"><a class="back" href="#/feed">回到全部情报</a>${readerHtml(item, { meta, items, starred })}</div>`; } };
+}
+
+/* ---------- 路由 ---------- */
+/** 改版前的地址，RSS 和收藏夹里可能还有。 */
+const OLD = { "#/all": "#/feed", "#/featured": "#/feed?t=featured", "#/reports": "#/issues", "#/focus/interview": "#/feed?t=interview", "#/focus/company": "#/feed?t=employer" };
+
+let current = { route: null, destroy: null };
+let clicked = true; // 点链接进来的从头看，浏览器前进后退回到原来的位置
+const scrolls = new Map();
+let navigation = 0;
+
+function pageFor(hash) {
+  const [path, query] = hash.split("?");
+  const params = new URLSearchParams(query);
+  if (path.startsWith("#/feed")) return feedPage(params);
+  if (path === "#/starred") return feedPage(params, true);
+  if (path === "#/issues") return issuesPage();
+  if (path.startsWith("#/issue/")) return homePage(path.slice("#/issue/".length));
+  if (path.startsWith("#/item/")) return itemPage(decodeURIComponent(path.slice("#/item/".length)));
+  return homePage();
+}
+
+function markNav(nav) {
+  for (const a of document.querySelectorAll("[data-nav]")) {
+    a.dataset.nav === nav ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  }
+}
+
+async function openDrawer(id) {
+  const [meta, items] = await Promise.all([load("meta"), loadItems()]);
+  const item = await findItem(id);
+  drawer.innerHTML = readerHtml(item, { meta, items, starred, drawer: true });
+  if (!drawer.open) drawer.showModal();
+  drawer.querySelector(".body").scrollTop = 0;
+}
+
+async function route() {
+  const hash = OLD[location.hash] || (location.hash.startsWith("#/") ? location.hash : "#/");
+  if (hash !== location.hash) history.replaceState(null, "", hash);
+  const turn = ++navigation, fromClick = clicked;
+  clicked = false;
+  if (current.route && hash.startsWith("#/item/")) {
+    try { await openDrawer(decodeURIComponent(hash.slice("#/item/".length))); return; } catch { /* 库里没有这条，走整页提示 */ }
+  }
+  if (drawer.open) drawer.close();
+  if (hash === current.route) return;
+  if (current.route) scrolls.set(current.route, scrollY);
+
+  let page;
+  try { page = await pageFor(hash); } catch (error) {
+    page = messagePage("没加载出来", `网络可能断了一下（${error?.message || error}）。`, "javascript:location.reload()", "再试一次");
+  }
+  if (turn !== navigation) return; // 加载期间读者又去了别的页面
+  const show = () => {
+    current.destroy?.();
+    document.title = `${page.title} · Offer盒子情报站`;
+    markNav(page.nav);
+    current = { route: hash, destroy: page.mount() };
+    scrollTo(0, fromClick ? 0 : scrolls.get(hash) ?? 0);
+  };
+  if (current.route && document.startViewTransition && !reducedMotion.matches && !document.hidden) {
+    const transition = document.startViewTransition(show);
+    for (const step of [transition.ready, transition.finished]) step.catch(() => {}); // 过渡被浏览器取消时页面照样换好，不算错误
+  } else show();
+}
+
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#/"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  clicked = true;
+  // 抽屉里换一条：替换地址，这样“返回”总是回到列表。
+  if (drawer.contains(a) && a.hash.startsWith("#/item/")) { e.preventDefault(); location.replace(a.hash); }
+  else if (a.hash === location.hash) scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
+});
+drawer.addEventListener("click", (e) => { if (e.target === drawer || e.target.closest(".close")) history.back(); });
+drawer.addEventListener("cancel", (e) => { e.preventDefault(); history.back(); });
+
+/* ---------- 顶栏 ---------- */
+document.getElementById("skip").addEventListener("click", (e) => { e.preventDefault(); app.focus(); });
+document.getElementById("theme-toggle").addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  write(THEME_KEY, next);
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+  if (!read(THEME_KEY)) document.documentElement.dataset.theme = e.matches ? "dark" : "light";
+});
+
+async function openSearch() {
+  const ready = () => current.route?.startsWith("#/feed") && document.getElementById("q");
+  if (!ready()) { // 收藏页也有搜索框，但只搜收藏；全站搜索去情报页
+    clicked = true;
+    location.hash = "#/feed";
+    for (let i = 0; i < 40 && !ready(); i++) await new Promise((done) => setTimeout(done, 50));
+  }
+  const input = document.getElementById("q");
+  input?.focus();
+  input?.select();
+}
+document.getElementById("search-open").addEventListener("click", openSearch);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || drawer.open || e.target.closest?.("input, textarea")) return;
+  e.preventDefault();
+  openSearch();
+});
+
+history.scrollRestoration = "manual";
+addEventListener("hashchange", route);
+route();
+load("meta").then((meta) => {
+  document.getElementById("site-name").textContent = meta.siteName;
+  document.getElementById("footnote").textContent = meta.footerNote;
+  const at = new Date(Date.parse(meta.generatedAt) + 8 * 3_600_000).toISOString();
+  document.getElementById("updated-at").textContent = `更新于 ${dayLabel(at)} ${at.slice(11, 16)}`;
+}).catch(() => {});

@@ -2,13 +2,14 @@
 
 > 追踪互联网科技、金融、咨询、快消、硬科技及国央企求职信源，汇总面经真题、公司业绩与雇主动态、行业知识与求职攻略，每天 08:00 出一份求职日报。
 
-静态快照更新时间：2026-12-17T17:43:29.148Z
-当前收录：精选动态 16 条 · 全部动态 200 条
+静态快照更新时间：2026-12-24T17:14:06.308Z
+当前收录：精选动态 155 条 · 全部动态 262 条
 
 ## 静态数据接口（JSON / RSS）
 - 站点元信息：https://news.offerbox.com.de/data/meta.json
 - 精选动态：https://news.offerbox.com.de/data/featured.json
 - 全部动态：https://news.offerbox.com.de/data/all.json
-- 日报周报：https://news.offerbox.com.de/data/reports.json
+- 导师日报目录：https://news.offerbox.com.de/data/issues.json，单期：https://news.offerbox.com.de/data/issues/<日期>.json
+- 自动日报周报：https://news.offerbox.com.de/data/reports.json
 - 单篇详情：https://news.offerbox.com.de/data/items/<id>.json
 - RSS 订阅：https://news.offerbox.com.de/feed.xml
