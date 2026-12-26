@@ -65,18 +65,15 @@ h1, h2, h3 { text-wrap: balance; }
 .ticket p { font-weight: 600; font-size: 15.5px; }
 
 .points { list-style: none; display: grid; grid-template-columns: repeat(var(--points, 3), minmax(0, 1fr)); column-gap: 26px; margin-top: 48px; }
-/* 三张判断卡和任务票同款。缺口分别开在标题的下角和正文的上角，标题折行时缺口和虚线跟着走；subgrid 让三张的虚线对齐 */
-.points li { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; color: #231600; transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+/* 三张判断卡和任务票同款。缺口是标题下沿两个开场底色的半圆，标题折行时跟着走；subgrid 让三张的虚线对齐 */
+.points li { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; background: var(--sun); color: #231600; border-radius: 18px; transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
 .points li:hover { transform: translateY(-4px); }
-.points h3, .points p { background: var(--sun); --cut: transparent 11px, #000 11.5px; }
-.points h3 { position: relative; display: flex; align-items: flex-end; font-size: 18px; line-height: 1.5; font-weight: 900; padding: 18px 22px 9px; border-radius: 18px 18px 0 0; text-wrap: pretty;
-  -webkit-mask: radial-gradient(circle at 0 100%, var(--cut)), radial-gradient(circle at 100% 100%, var(--cut)); -webkit-mask-composite: source-in;
-          mask: radial-gradient(circle at 0 100%, var(--cut)) intersect, radial-gradient(circle at 100% 100%, var(--cut)); }
-.points h3::after { content: ""; position: absolute; inset: auto 22px 1px; border-bottom: 2px dashed rgba(35,22,0,.45); }
-.points p { font-size: 15px; font-weight: 600; padding: 15px 22px 22px; border-radius: 0 0 18px 18px; margin-top: -1px; /* 叠 1px，缩放时接缝不透底色 */
-  -webkit-mask: radial-gradient(circle at 0 0, var(--cut)), radial-gradient(circle at 100% 0, var(--cut)); -webkit-mask-composite: source-in;
-          mask: radial-gradient(circle at 0 0, var(--cut)) intersect, radial-gradient(circle at 100% 0, var(--cut)); }
-.points p:only-child { grid-row: span 2; border-radius: 18px; padding-top: 20px; -webkit-mask: none; mask: none; } /* 没有标题的段落 */
+.points h3 { position: relative; display: flex; align-items: flex-end; font-size: 18px; line-height: 1.5; font-weight: 900; padding: 18px 22px 9px; text-wrap: pretty; }
+.points h3::before { content: ""; position: absolute; inset: auto -1px -11px; height: 24px; --dot: var(--hero) 11px, transparent 11.5px;
+  background: radial-gradient(circle at 1px 50%, var(--dot)), radial-gradient(circle at calc(100% - 1px) 50%, var(--dot)); }
+.points h3::after { content: ""; position: absolute; inset: auto 22px 0; border-bottom: 2px dashed rgba(35,22,0,.45); }
+.points p { font-size: 15px; font-weight: 600; padding: 14px 22px 22px; }
+.points p:only-child { grid-row: span 2; padding-top: 20px; } /* 没有标题的段落 */
 
 /* 方向盒子（总解读里的表格） */
 .board { width: 100%; margin-top: 52px; }
