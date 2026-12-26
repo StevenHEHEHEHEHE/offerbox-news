@@ -65,12 +65,11 @@ h1, h2, h3 { text-wrap: balance; }
 .ticket p { font-weight: 600; font-size: 15.5px; }
 
 .points { list-style: none; display: grid; grid-template-columns: repeat(var(--points, 3), minmax(0, 1fr)); gap: 18px; margin-top: 44px; align-items: start; }
-/* 三张判断卡和任务票用同一套琥珀色和撕线 */
+/* 三张判断卡和任务票用同一套琥珀色 */
 .points li { background: var(--sun); color: #231600; border-radius: 18px; padding: 18px 22px 22px; transition: transform .3s; }
 .points li:nth-child(2) { margin-top: 22px; }
 .points li:nth-child(3) { margin-top: 44px; }
 .points li:hover { transform: translateY(-6px); }
-.points .no { display: block; font-size: 36px; line-height: 1.2; font-weight: 900; padding-bottom: 8px; margin-bottom: 14px; border-bottom: 2px dashed rgba(35,22,0,.45); }
 .points h3 { font-size: 17.5px; line-height: 1.55; font-weight: 900; margin-bottom: 8px; text-wrap: pretty; }
 .points p { font-size: 15px; font-weight: 600; }
 
@@ -236,7 +235,6 @@ h1, h2, h3 { text-wrap: balance; }
   .wrap { padding-inline: 16px; }
   .points { grid-template-columns: minmax(0, 1fr); margin-top: 32px; gap: 12px; }
   .points li:nth-child(n) { margin-top: 0; }
-  .points .no { font-size: 30px; }
   .board { margin-top: 32px; }
   .board tbody { grid-template-columns: minmax(0, 1fr); }
   .board tr { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; column-gap: 14px; padding: 14px 6px; align-items: center; }

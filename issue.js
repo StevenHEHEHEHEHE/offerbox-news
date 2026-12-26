@@ -107,10 +107,10 @@ function render(data, options) {
   document.documentElement.style.setProperty("--signals", table.length || 1);
   $("hint").textContent = data.readingHint || "";
 
-  /* 总解读：第一段拆成“我的判断”和大标题，“第几，……”做成卡片，“今天就做”做成任务票。 */
+  /* 总解读：第一段拆成“我的判断”和大标题，“第几，……”做成卡片（序号不显示），“今天就做”做成任务票。 */
   const points = [];
   data.overview.paragraphs.forEach((p, i) => {
-    const point = p.match(/^\*\*(第.)，(.+?)\*\*\s*(.*)$/);
+    const point = p.match(/^\*\*第.，(.+?)\*\*\s*(.*)$/);
     const task = p.match(/^\*\*(今天就做.+?)[：:]\*\*\s*(.*)$/);
     if (i === 0) {
       const [, kicker = "总解读", title] = p.replace(/\*\*/g, "").match(/^(?:(.+?)：)?(.*)$/);
@@ -122,7 +122,7 @@ function render(data, options) {
     } else if (task) {
       $("ticket").innerHTML = `<h2>${esc(task[1])}</h2><p>${md(task[2])}</p>`;
     } else if (point) {
-      points.push(`<li><span class="no">${esc(point[1])}</span><h3>${md(point[2])}</h3><p>${md(point[3])}</p></li>`);
+      points.push(`<li><h3>${md(point[1])}</h3><p>${md(point[2])}</p></li>`);
     } else {
       points.push(`<li><p>${md(p)}</p></li>`);
     }
