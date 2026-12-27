@@ -2,12 +2,45 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>Offer盒子情报站 — 精选</title>
-    <link>http://localhost:3000/</link>
+    <link>https://aihot.offerbox.com.de/</link>
     <description>最新 50 条 Offer盒子情报站 精选摘要，附站内阅读与原文链接；想在阅读器里直接看全文，可改订 /feed/full.xml。</description>
     <language>zh-CN</language>
-    <atom:link href="http://localhost:3000/feed.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://aihot.offerbox.com.de/feed.xml" rel="self" type="application/rss+xml" />
     <ttl>30</ttl>
-    <generator>Offer盒子情报站 (http://localhost:3000/agent)</generator>
+    <generator>Offer盒子情报站 (https://aihot.offerbox.com.de/agent)</generator>
+    <item>
+      <title><![CDATA[影石三季度出货量增速不及大疆三分之一，归母净利润同比下降93.96%]]></title>
+      <link>https://aihot.offerbox.com.de/items/u6lgxayhv8ohmiktz1d13txqe</link>
+      <description><![CDATA[<p>IDC报告显示，2026年第三季度全球手持智能相机出货量接近673万台、同比增长55%，大疆出货量超过490万台、同比增长92%、份额达73%，影石出货量超过133台、同比增长26%，份额保持第二。</p>
+<p>🔗 <a href="https://www.jiemian.com/article/15492785.html">阅读原文</a></p>
+<p>via Offer盒子情报站 · <a href="https://aihot.offerbox.com.de/items/u6lgxayhv8ohmiktz1d13txqe">https://aihot.offerbox.com.de/items/u6lgxayhv8ohmiktz1d13txqe</a></p>]]></description>
+      <category>行业风向</category>
+      <pubDate>Sun, 27 Dec 2026 12:36:23 GMT</pubDate>
+      <guid isPermaLink="false">u6lgxayhv8ohmiktz1d13txqe</guid>
+      <author>noreply@aihot.offerbox.com.de (界面新闻)</author>
+    </item>
+    <item>
+      <title><![CDATA[AI影视招聘三个月重估：AI导演同岗降薪36%，Skill与评测能力获溢价]]></title>
+      <link>https://aihot.offerbox.com.de/items/t2h4s3yb3nvkbwvxxinsmm037</link>
+      <description><![CDATA[<p>娱乐资本论追踪发现，AI影视岗位薪资并非普降，而是呈现标准化执行岗降价、Skill与评测等能力获溢价的K型分化。某头部剧集公司北京AI影视导演岗位月薪由20-35K降至15-20K，中位薪资减少1万元、降幅36%，华策、耀客等公司相关核心岗位也有35%-45%降幅；与此同时，总监、负责人与主编中位月薪由22.0K升至53.8K，模型评测与视频找茬类需求占比升至23.8%。</p>
+<p>🔗 <a href="https://www.jiemian.com/article/15492717.html">阅读原文</a></p>
+<p>via Offer盒子情报站 · <a href="https://aihot.offerbox.com.de/items/t2h4s3yb3nvkbwvxxinsmm037">https://aihot.offerbox.com.de/items/t2h4s3yb3nvkbwvxxinsmm037</a></p>]]></description>
+      <category>行业风向</category>
+      <pubDate>Sun, 27 Dec 2026 12:25:29 GMT</pubDate>
+      <guid isPermaLink="false">t2h4s3yb3nvkbwvxxinsmm037</guid>
+      <author>noreply@aihot.offerbox.com.de (界面新闻)</author>
+    </item>
+    <item>
+      <title><![CDATA[耐克收缩留下市场空档，户外品牌先接铺位而阿迪达斯更看重坪效]]></title>
+      <link>https://aihot.offerbox.com.de/items/ne27zifx1fi7ueqwwbzfejjtb</link>
+      <description><![CDATA[<p>耐克计划将线上店铺从约2000家收缩至5个官方入口，其中国区业务要到2029财年才开始企稳，撤退留下的铺位与货架正引发份额重分配。户外品牌最先受益，可隆和萨洛蒙持续扩张，昂跑、萨洛蒙接手部分耐克门店原址，FILA与阿迪达斯则被视为儿童业务的潜在承接者。阿迪达斯更看重客流和坪效，而耐克线上生意依赖促销，空出的线上货架更难找到合适接手者。</p>
+<p>🔗 <a href="http://www.linkshop.com/news/2026555311.shtml">阅读原文</a></p>
+<p>via Offer盒子情报站 · <a href="https://aihot.offerbox.com.de/items/ne27zifx1fi7ueqwwbzfejjtb">https://aihot.offerbox.com.de/items/ne27zifx1fi7ueqwwbzfejjtb</a></p>]]></description>
+      <category>行业风向</category>
+      <pubDate>Sun, 27 Dec 2026 12:09:00 GMT</pubDate>
+      <guid isPermaLink="false">ne27zifx1fi7ueqwwbzfejjtb</guid>
+      <author>noreply@aihot.offerbox.com.de (联商网)</author>
+    </item>
     <item>
       <title><![CDATA[中国移动集团全资设立530亿元注册资本中移智算，算力业务扩张与半年报拆解]]></title>
       <link>http://localhost:3000/items/w1czpilgjo7fctc8563aivdm8</link>
@@ -523,39 +556,6 @@
       <category>雇主动态</category>
       <pubDate>Tue, 22 Dec 2026 23:51:07 GMT</pubDate>
       <guid isPermaLink="false">ypospksfrs8g4xrpmy2z55vkv</guid>
-      <author>noreply@localhost (虎嗅)</author>
-    </item>
-    <item>
-      <title><![CDATA[太盟接连取得恒大物业、雅生活控制权，叠加万达商管后在管规模超过碧桂园服务]]></title>
-      <link>http://localhost:3000/items/o224tjsmbe3csrqzrtgsuvhas</link>
-      <description><![CDATA[<p>太盟投资集团近日接连敲定恒大物业、雅生活的控制权，叠加万达商管后合并口径在管规模已超过碧桂园服务。恒大物业交易中，太盟斥资40.26亿港元收购51.016%股权，若全面要约获得全部接纳，最高需支付90.37亿港元；雅生活要约合计最高应付对价28.83亿港元。</p>
-<p>🔗 <a href="https://www.huxiu.com/article/4915988.html?f=rss">阅读原文</a></p>
-<p>via Offer盒子情报站 · <a href="http://localhost:3000/items/o224tjsmbe3csrqzrtgsuvhas">http://localhost:3000/items/o224tjsmbe3csrqzrtgsuvhas</a></p>]]></description>
-      <category>雇主动态</category>
-      <pubDate>Tue, 22 Dec 2026 23:48:02 GMT</pubDate>
-      <guid isPermaLink="false">o224tjsmbe3csrqzrtgsuvhas</guid>
-      <author>noreply@localhost (虎嗅)</author>
-    </item>
-    <item>
-      <title><![CDATA[安克创新充电宝新规后的真实敞口分析：境外收入占主导，消费级储能成增量核心]]></title>
-      <link>http://localhost:3000/items/oje544v5qi2lyxeakhla52m1q</link>
-      <description><![CDATA[<p>安克创新前三季度收入261.40亿元、同比增长24.36%，扣非归母净利润22.79亿元、同比增长53.72%，充电宝新规未明显扰动整体增长。2026年上半年境外收入157.29亿元、占总营收94.73%，充电储能类收入89.3亿元、占总营收53.78%，核心增量已从手机充电宝转向消费级储能。</p>
-<p>🔗 <a href="https://www.huxiu.com/article/4915987.html?f=rss">阅读原文</a></p>
-<p>via Offer盒子情报站 · <a href="http://localhost:3000/items/oje544v5qi2lyxeakhla52m1q">http://localhost:3000/items/oje544v5qi2lyxeakhla52m1q</a></p>]]></description>
-      <category>雇主动态</category>
-      <pubDate>Tue, 22 Dec 2026 23:45:15 GMT</pubDate>
-      <guid isPermaLink="false">oje544v5qi2lyxeakhla52m1q</guid>
-      <author>noreply@localhost (虎嗅)</author>
-    </item>
-    <item>
-      <title><![CDATA[许敏谈中国车企混动出海，按中国市场一套思路走遍全世界肯定行不通]]></title>
-      <link>http://localhost:3000/items/bjfz6mntxlavssbbb2qomrajx</link>
-      <description><![CDATA[<p>许敏在 NATCES 2026 新汽车技术合作生态交流会混合动力专业论坛上表示，中国车企混动出海不能照搬国内一套思路。他测算同样跑100公里，中国用电约花8元、用油约花50元，相差6.1倍，而欧洲、北美和日韩分别只有2.5倍、2.4倍和2.7倍。2025年中国纯电动车占33.8%、插混占15.7%，欧洲、美国、日本和韩国的混动市场则以HEV为主，许敏建议海外按当地需求差异化开发。</p>
-<p>🔗 <a href="https://www.huxiu.com/article/4915982.html?f=rss">阅读原文</a></p>
-<p>via Offer盒子情报站 · <a href="http://localhost:3000/items/bjfz6mntxlavssbbb2qomrajx">http://localhost:3000/items/bjfz6mntxlavssbbb2qomrajx</a></p>]]></description>
-      <category>行业风向</category>
-      <pubDate>Tue, 22 Dec 2026 23:13:53 GMT</pubDate>
-      <guid isPermaLink="false">bjfz6mntxlavssbbb2qomrajx</guid>
       <author>noreply@localhost (虎嗅)</author>
     </item>
   </channel>
