@@ -74,6 +74,18 @@ h1, h2, h3 { text-wrap: balance; }
 .points h3::after { content: ""; position: absolute; inset: auto 22px 0; border-bottom: 2px dashed rgba(35,22,0,.45); }
 .points p { font-size: 15px; font-weight: 600; padding: 14px 22px 22px; }
 .points p:only-child { grid-row: span 2; padding-top: 20px; } /* 没有标题的段落 */
+/* 带依据的观点卡：标题、今天的事、判断、依据四行，三张卡逐行对齐 */
+.points li.sourced { grid-row: span 4; }
+.points .event { font-size: 14px; font-weight: 500; padding-bottom: 0; }
+.points .event b { display: block; font-size: 12.5px; font-weight: 900; }
+.points .event + p { padding-bottom: 14px; }
+.basis { font-size: 13px; line-height: 1.6; }
+.basis b { font-weight: 900; }
+.basis span { display: block; }
+.basis a { font-weight: 700; }
+.basis small { margin-left: 6px; font-size: 12px; white-space: nowrap; }
+.points .basis { margin: 0 22px; padding: 10px 0 18px; border-top: 1px solid rgba(35,22,0,.3); }
+.ticket .basis { margin-top: 10px; }
 
 /* 方向盒子（总解读里的表格） */
 .board { width: 100%; margin-top: 52px; }
@@ -237,6 +249,7 @@ h1, h2, h3 { text-wrap: balance; }
   .wrap { padding-inline: 16px; }
   .points { grid-template-columns: minmax(0, 1fr); margin-top: 32px; }
   .points li { grid-template-rows: auto auto; margin-bottom: 18px; }
+  .points li.sourced { grid-template-rows: repeat(4, auto); }
   .board { margin-top: 32px; }
   .board tbody { grid-template-columns: minmax(0, 1fr); }
   .board tr { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; column-gap: 14px; padding: 14px 6px; align-items: center; }

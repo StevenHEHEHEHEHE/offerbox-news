@@ -98,6 +98,10 @@ const MARKUP = `
     <p class="disclaimer" id="disclaimer"></p>
   </div>`;
 
+/* 观点和任务票下面的依据：列出当天资讯的标题，点开是原文。 */
+const basisLine = (label, links) => links?.length
+  ? `<div class="basis"><b>${label}</b>${links.map((l) => `<span>${link(esc(l.title), l.url)}<small>${esc(l.label)}</small></span>`).join("")}</div>` : "";
+
 let sections = [];
 
 function render(data, options) {
@@ -108,7 +112,7 @@ function render(data, options) {
   $("hint").textContent = data.readingHint || "";
 
   /* 总解读：第一段拆成“我的判断”和大标题，“第几，……”做成卡片（序号不显示），“今天就做”做成任务票。 */
-  const points = [];
+  const points = [], basis = data.overview.basis;
   data.overview.paragraphs.forEach((p, i) => {
     const point = p.match(/^\*\*第.，(.+?)\*\*\s*(.*)$/);
     const task = p.match(/^\*\*(今天就做.+?)[：:]\*\*\s*(.*)$/);
@@ -120,9 +124,12 @@ function render(data, options) {
         return `<span class="row"><span>${html}</span></span>`;
       }).join("");
     } else if (task) {
-      $("ticket").innerHTML = `<h2>${esc(task[1])}</h2><p>${md(task[2])}</p>`;
+      $("ticket").innerHTML = `<h2>${esc(task[1])}</h2><p>${md(task[2])}</p>${basisLine("对应资讯", basis?.action)}`;
     } else if (point) {
-      points.push(`<li><h3>${md(point[1])}</h3><p>${md(point[2])}</p></li>`);
+      const from = basis?.points[points.length];
+      points.push(from
+        ? `<li class="sourced"><h3>${md(point[1])}</h3><p class="event"><b>今天的事</b>${md(from.fact)}</p><p>${md(point[2])}</p>${basisLine("依据", from.links)}</li>`
+        : `<li><h3>${md(point[1])}</h3><p>${md(point[2])}</p></li>`);
     } else {
       points.push(`<li><p>${md(p)}</p></li>`);
     }
