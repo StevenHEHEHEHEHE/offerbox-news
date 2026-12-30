@@ -1,6 +1,6 @@
 // 站点外壳：路由、收藏与“我的方向”、抽屉。日报在 issue.js，情报列表在 feed.js。
-import { mountIssue, reducedMotion, dayLabel, weekday, esc, glyph } from "./issue.js?v=1798542014671";
-import { mountFeed, rowsHtml, readerHtml } from "./feed.js?v=1798542014671";
+import { mountIssue, reducedMotion, dayLabel, weekday, esc, glyph } from "./issue.js?v=1798590623923";
+import { mountFeed, rowsHtml, readerHtml } from "./feed.js?v=1798590623923";
 
 const STAR_KEY = "offerbox_static_stars_v1";
 const THEME_KEY = "offerbox_static_theme_v1";
