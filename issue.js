@@ -118,7 +118,7 @@ function render(data, options) {
     const task = p.match(/^\*\*(今天就做.+?)[：:]\*\*\s*(.*)$/);
     if (i === 0) {
       const [, kicker = "总解读", title] = p.replace(/\*\*/g, "").match(/^(?:(.+?)：)?(.*)$/);
-      $("kicker").textContent = `${dayLabel(data.date)} ${weekday(data.date)} · ${kicker}`;
+      $("kicker").textContent = `${dayLabel(data.date)} ${weekday(data.date)} · ${kicker === "我的判断" ? "导师每日观点" : kicker}`;
       $("headline").innerHTML = title.split(/(?<=，)/).map((row) => {
         const html = data.overview.highlight ? esc(row).replace(esc(data.overview.highlight), "<mark>$&</mark>") : esc(row);
         return `<span class="row"><span>${html}</span></span>`;
