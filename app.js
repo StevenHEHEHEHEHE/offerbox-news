@@ -1,6 +1,6 @@
 // 站点外壳：路由、收藏与“我的方向”、抽屉。日报在 issue.js，情报列表在 feed.js。
-import { mountIssue, reducedMotion, dayLabel, weekday, esc, glyph } from "./issue.js?v=1798861840034";
-import { mountFeed, rowsHtml, readerHtml } from "./feed.js?v=1798861840034";
+import { mountIssue, reducedMotion, dayLabel, weekday, esc, glyph } from "./issue.js?v=1798863454559";
+import { mountFeed, rowsHtml, readerHtml } from "./feed.js?v=1798863454559";
 
 const STAR_KEY = "offerbox_static_stars_v1";
 const THEME_KEY = "offerbox_static_theme_v1";
@@ -87,8 +87,11 @@ document.addEventListener("click", async (e) => {
 });
 
 /* ---------- 页面 ---------- */
+// 收藏、原始详情和已发日报仍可访问，折叠的报道也能通过搜索找到。
+const active = (it) => it.expiresAt == null || it.expiresAt > Date.now();
 async function homePage(date) {
-  const [meta, index, items] = await Promise.all([load("meta"), load("issues"), loadItems()]);
+  const [meta, index, all] = await Promise.all([load("meta"), load("issues"), loadItems()]);
+  const items = all.filter((it) => active(it) && !meta.folded?.[it.id]);
   const entry = date ? index.issues.find((i) => i.date === date) : index.issues[0];
   if (!entry) {
     if (date) return messagePage("没有这一期", "这一天没有出刊，或者链接写错了。", "#/issues", "看往期");
@@ -115,7 +118,7 @@ async function homePage(date) {
 
 async function feedPage(params, onlyStarred = false) {
   const [meta, index, all] = await Promise.all([load("meta"), load("issues"), loadItems()]);
-  const items = onlyStarred ? all.filter((it) => starred.has(it.id)) : all;
+  const items = onlyStarred ? all.filter((it) => starred.has(it.id)) : all.filter(active);
   const seen = onlyStarred ? 0 : lastSeen(Date.parse(all[0]?.timelineAt) || 0);
   const interview = params.get("t") === "interview";
   return {

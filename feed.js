@@ -1,5 +1,5 @@
 // 情报列表：六个方向盒子 + 类型 + 搜索，左边列表、右边阅读面板（窄屏改用抽屉）。
-import { esc, glyph, parts, reducedMotion, weekday } from "./issue.js?v=1798861840034";
+import { esc, glyph, parts, reducedMotion, weekday } from "./issue.js?v=1798863454559";
 
 const PAGE = 40;
 const beijing = (iso) => new Date(Date.parse(iso) + 8 * 3_600_000).toISOString();
@@ -89,6 +89,7 @@ export function mountFeed(root, { meta, items, starred, seen, onlyStarred, param
     if (d && !it.directions.includes(d)) return false;
     if (!t.match(it)) return false;
     const q = query();
+    if (!onlyStarred && !q && meta.folded?.[it.id]) return false;
     return !q || [it.title, it.summary, it.source?.name, ...(it.tags || [])].join(" ").toLowerCase().includes(q);
   };
 
